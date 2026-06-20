@@ -1,0 +1,1230 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Teewing — Panel Interno</title>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js"></script>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap');
+
+    :root {
+      --bg:      #f2f2f0;
+      --surface: #ffffff;
+      --dark:    #0a0a0a;
+      --mid:     #1c1c1c;
+      --gray:    #71717a;
+      --subtle:  #a1a1aa;
+      --rule:    #e4e4e7;
+      --green:   #16a34a;
+      --green-l: #22c55e;
+      --green-dim: rgba(22,163,74,0.08);
+    }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Inter', system-ui, sans-serif;
+      background: var(--bg);
+      color: var(--dark);
+      min-height: 100vh;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* ══════════════════════════════════════
+       HEADER
+    ══════════════════════════════════════ */
+    header {
+      background: #000;
+      height: 58px;
+      padding: 0 40px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .hd-left {
+      display: flex;
+      align-items: center;
+      gap: 20px;
+    }
+    .logo-img {
+      height: 28px;
+      width: auto;
+      display: block;
+      object-fit: contain;
+      /* JPEG background is #000 — matches header exactly */
+    }
+    .hd-sep {
+      width: 1px;
+      height: 18px;
+      background: #2a2a2a;
+    }
+    .hd-tag {
+      font-size: 10px;
+      font-weight: 600;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      color: var(--green-l);
+    }
+    .hd-right {
+      font-size: 11px;
+      color: #444;
+      letter-spacing: 0.5px;
+    }
+
+    /* ══════════════════════════════════════
+       NAV TABS
+    ══════════════════════════════════════ */
+    nav {
+      background: #000;
+      padding: 0 40px;
+      display: flex;
+      border-bottom: 1px solid #111;
+    }
+    .tab-btn {
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 500;
+      color: #444;
+      background: none;
+      border: none;
+      border-bottom: 2px solid transparent;
+      padding: 12px 0;
+      margin-right: 28px;
+      cursor: pointer;
+      letter-spacing: 0.3px;
+      transition: color 0.2s;
+      white-space: nowrap;
+    }
+    .tab-btn:hover { color: #aaa; }
+    .tab-btn.active { color: #fff; border-bottom-color: var(--green-l); }
+
+    /* ══════════════════════════════════════
+       LAYOUT
+    ══════════════════════════════════════ */
+    .tab-content { display: none; }
+    .tab-content.active { display: block; }
+
+    .container {
+      max-width: 780px;
+      margin: 0 auto;
+      padding: 40px 24px 80px;
+    }
+    .container-wide {
+      max-width: 960px;
+      margin: 0 auto;
+      padding: 40px 24px 80px;
+    }
+
+    /* ══════════════════════════════════════
+       PAGE HEADER
+    ══════════════════════════════════════ */
+    .page-hd {
+      margin-bottom: 32px;
+      will-change: transform;
+    }
+    .page-hd h1 {
+      font-size: 24px;
+      font-weight: 800;
+      letter-spacing: -0.5px;
+      line-height: 1.1;
+      margin-bottom: 6px;
+    }
+    .page-hd p {
+      font-size: 13px;
+      color: var(--gray);
+      font-weight: 400;
+    }
+
+    /* ══════════════════════════════════════
+       SECTION BLOCKS
+    ══════════════════════════════════════ */
+    .block {
+      background: var(--surface);
+      border: 1px solid var(--rule);
+      border-radius: 4px;
+      margin-bottom: 10px;
+      will-change: transform;
+    }
+    .block-hd {
+      padding: 14px 20px;
+      border-bottom: 1px solid var(--rule);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .block-hd h2 {
+      font-size: 11px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 1.2px;
+      color: var(--subtle);
+    }
+    .block-body { padding: 20px; }
+
+    /* ══════════════════════════════════════
+       FORMS
+    ══════════════════════════════════════ */
+    .field-row {
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .field {
+      flex: 1;
+      min-width: 160px;
+    }
+    .field + .field { }
+    .field label {
+      display: block;
+      font-size: 11px;
+      font-weight: 500;
+      color: var(--subtle);
+      letter-spacing: 0.3px;
+      margin-bottom: 5px;
+    }
+    input[type="text"],
+    input[type="number"],
+    input[type="date"],
+    select,
+    textarea {
+      display: block;
+      width: 100%;
+      padding: 8px 11px;
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 400;
+      color: var(--dark);
+      background: #fafafa;
+      border: 1px solid var(--rule);
+      border-radius: 3px;
+      transition: border-color 0.15s, box-shadow 0.15s, background 0.15s;
+      -webkit-appearance: none;
+    }
+    input:focus, select:focus, textarea:focus {
+      outline: none;
+      border-color: var(--green);
+      background: #fff;
+      box-shadow: 0 0 0 3px rgba(22,163,74,0.12);
+    }
+    textarea { min-height: 80px; resize: vertical; }
+
+    /* ══════════════════════════════════════
+       RADIO OPTIONS
+    ══════════════════════════════════════ */
+    .options { display: flex; flex-direction: column; gap: 6px; }
+    .opt {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 11px 14px;
+      border: 1px solid var(--rule);
+      border-radius: 3px;
+      cursor: pointer;
+      transition: border-color 0.15s, background 0.15s;
+      will-change: transform;
+    }
+    .opt:hover { border-color: #bbb; }
+    .opt.on { border-color: var(--green); background: var(--green-dim); }
+    .opt input[type="radio"] { accent-color: var(--green); width: 14px; height: 14px; flex-shrink: 0; }
+    .opt-name { font-size: 13px; font-weight: 500; }
+    .opt-rate { font-size: 12px; color: var(--subtle); margin-left: auto; font-variant-numeric: tabular-nums; }
+
+    /* ══════════════════════════════════════
+       RESULTS PANEL
+    ══════════════════════════════════════ */
+    .result-panel {
+      background: var(--dark);
+      border-radius: 4px;
+      overflow: hidden;
+      margin-bottom: 10px;
+      will-change: transform;
+    }
+    .result-panel-hd {
+      padding: 14px 20px;
+      border-bottom: 1px solid #1c1c1c;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .result-panel-hd span {
+      font-size: 11px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 1.2px;
+      color: #333;
+    }
+    .result-panel-body { padding: 20px; }
+
+    .result-rows { margin-bottom: 24px; }
+    .result-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      padding: 9px 0;
+      border-bottom: 1px solid #161616;
+    }
+    .result-row:last-child { border-bottom: none; }
+    .result-lbl { font-size: 12px; color: #555; }
+    .result-val { font-size: 16px; font-weight: 600; color: #ccc; font-variant-numeric: tabular-nums; }
+    .result-val.pc { font-size: 28px; font-weight: 800; color: var(--green-l); letter-spacing: -0.5px; }
+
+    .plazos-label {
+      font-size: 10px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 1.2px;
+      color: #333;
+      margin-bottom: 10px;
+    }
+    .plazos {
+      display: grid;
+      grid-template-columns: repeat(6, 1fr);
+      gap: 8px;
+    }
+    .plazo {
+      background: #111;
+      border: 1px solid #1e1e1e;
+      border-radius: 3px;
+      padding: 10px 8px;
+      text-align: center;
+      will-change: transform;
+    }
+    .plazo-mes { font-size: 10px; color: #444; text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 4px; }
+    .plazo-tot { font-size: 13px; font-weight: 700; color: #fff; font-variant-numeric: tabular-nums; line-height: 1.2; }
+    .plazo-cuota { font-size: 10px; color: var(--green-l); margin-top: 3px; font-variant-numeric: tabular-nums; }
+
+    .hint {
+      background: #fffbeb;
+      border: 1px solid #fde68a;
+      border-radius: 3px;
+      padding: 11px 16px;
+      font-size: 12px;
+      color: #78350f;
+      will-change: opacity;
+    }
+    .hint a { color: #78350f; font-weight: 600; }
+
+    /* ══════════════════════════════════════
+       PRESUPUESTO — TOP BAR
+    ══════════════════════════════════════ */
+    .pres-topbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      margin-bottom: 24px;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+    .btn-set { display: flex; gap: 8px; }
+    .btn-primary {
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 600;
+      background: var(--dark);
+      color: #fff;
+      border: 1px solid var(--dark);
+      border-radius: 3px;
+      padding: 8px 16px;
+      cursor: pointer;
+      display: flex; align-items: center; gap: 6px;
+      transition: background 0.15s;
+      letter-spacing: 0.2px;
+    }
+    .btn-primary:hover { background: #333; border-color: #333; }
+    .btn-primary:active { transform: scale(0.98); }
+    .btn-ghost {
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 500;
+      background: transparent;
+      color: var(--gray);
+      border: 1px solid var(--rule);
+      border-radius: 3px;
+      padding: 8px 14px;
+      cursor: pointer;
+      display: flex; align-items: center; gap: 6px;
+      transition: border-color 0.15s, color 0.15s;
+    }
+    .btn-ghost:hover { border-color: #aaa; color: var(--dark); }
+
+    /* ══════════════════════════════════════
+       PRODUCTOS TABLE
+    ══════════════════════════════════════ */
+    .prod-table { width: 100%; border-collapse: collapse; }
+    .prod-table th {
+      text-align: left;
+      font-size: 10px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.8px;
+      color: var(--subtle);
+      padding: 8px 8px 10px;
+      border-bottom: 1px solid var(--rule);
+    }
+    .prod-table td {
+      padding: 3px 4px;
+      border-bottom: 1px solid #f4f4f5;
+      vertical-align: middle;
+    }
+    .prod-table td input,
+    .prod-table td select {
+      border-color: transparent;
+      background: transparent;
+      padding: 6px 8px;
+      border-radius: 2px;
+      font-size: 13px;
+    }
+    .prod-table td input:focus,
+    .prod-table td select:focus {
+      border-color: var(--green);
+      background: #fff;
+    }
+    .sub-cell {
+      text-align: right;
+      padding-right: 8px;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--dark);
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+    }
+    .btn-add {
+      margin-top: 8px;
+      font-family: inherit;
+      font-size: 12px;
+      color: var(--subtle);
+      background: none;
+      border: 1px dashed #d4d4d8;
+      border-radius: 3px;
+      padding: 6px 14px;
+      cursor: pointer;
+      transition: border-color 0.15s, color 0.15s;
+    }
+    .btn-add:hover { border-color: var(--green); color: var(--green); }
+    .btn-del {
+      background: none; border: none;
+      color: #d4d4d8; cursor: pointer;
+      font-size: 15px; padding: 4px 8px;
+      border-radius: 2px; line-height: 1;
+      transition: color 0.15s, background 0.15s;
+    }
+    .btn-del:hover { color: #ef4444; background: #fef2f2; }
+
+    /* ══════════════════════════════════════
+       TOTALES
+    ══════════════════════════════════════ */
+    .totals { max-width: 280px; margin-left: auto; }
+    .t-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 7px 0;
+      font-size: 13px;
+      border-bottom: 1px solid #f4f4f5;
+      color: var(--gray);
+    }
+    .t-row label { font-size: inherit; color: inherit; margin: 0; text-transform: none; letter-spacing: 0; font-weight: 400; }
+    .t-row.grand {
+      font-size: 16px;
+      font-weight: 800;
+      color: var(--dark);
+      border-top: 1px solid var(--dark);
+      border-bottom: none;
+      padding-top: 10px;
+      margin-top: 2px;
+    }
+    .disc-in {
+      width: 48px; text-align: right;
+      border: 1px solid var(--rule) !important;
+      border-radius: 3px;
+      padding: 2px 6px !important;
+      font-size: 12px !important;
+      background: #fafafa !important;
+    }
+
+    /* PDF download spinner */
+    .pdf-loading {
+      display: none;
+      align-items: center;
+      gap: 8px;
+      font-size: 12px;
+      color: var(--subtle);
+    }
+    .pdf-loading.show { display: flex; }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    .pdf-spinner {
+      width: 13px; height: 13px;
+      border: 2px solid #e4e4e7;
+      border-top-color: var(--green);
+      border-radius: 50%;
+      animation: spin 0.7s linear infinite;
+    }
+  </style>
+</head>
+<body>
+
+<!-- ══ HEADER ══ -->
+<header>
+  <div class="hd-left">
+    <img src="teewing.jpeg" alt="Teewing" class="logo-img">
+    <div class="hd-sep"></div>
+    <span class="hd-tag">Panel Interno</span>
+  </div>
+  <div class="hd-right" id="hd-date"></div>
+</header>
+
+<!-- ══ NAV ══ -->
+<nav>
+  <button class="tab-btn active" id="tb-calc" onclick="switchTab('calc',this)">Calculadora de Cobro</button>
+  <button class="tab-btn" id="tb-pres" onclick="switchTab('pres',this)">Generador de Presupuesto</button>
+</nav>
+
+<!-- ══════════════════════════════════════
+     TAB: CALCULADORA
+══════════════════════════════════════ -->
+<div id="tab-calc" class="tab-content active">
+  <div class="container">
+
+    <div class="page-hd">
+      <h1>Calculadora de Cobro</h1>
+      <p>Ingresá el precio y la cotización del dólar BNA para obtener el precio a cobrar y los plazos.</p>
+    </div>
+
+    <div class="block anim">
+      <div class="block-hd"><h2>Producto</h2></div>
+      <div class="block-body">
+        <div class="field-row">
+          <div class="field">
+            <label>Precio en USD</label>
+            <input type="number" id="precio-usd" value="7500" step="100" oninput="calcular()">
+          </div>
+          <div class="field">
+            <label>Cotización $ — BNA billete venta</label>
+            <input type="number" id="cotizacion" placeholder="Ej: 1.420" oninput="calcular()">
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="block anim">
+      <div class="block-hd"><h2>Forma de cobro</h2></div>
+      <div class="block-body">
+        <div class="options">
+          <label class="opt on">
+            <input type="radio" name="tipo" value="nacional" checked onchange="selectOpt(this)">
+            <span class="opt-name">Link de pago — Tarjeta nacional</span>
+            <span class="opt-rate">4,5% + IVA</span>
+          </label>
+          <label class="opt">
+            <input type="radio" name="tipo" value="internacional" onchange="selectOpt(this)">
+            <span class="opt-name">Link de pago — Tarjeta internacional</span>
+            <span class="opt-rate">7,5% + IVA</span>
+          </label>
+          <label class="opt">
+            <input type="radio" name="tipo" value="directa" onchange="selectOpt(this)">
+            <span class="opt-name">Tarjeta de crédito directa</span>
+            <span class="opt-rate">1,8%</span>
+          </label>
+        </div>
+      </div>
+    </div>
+
+    <div class="result-panel" id="result-panel" style="opacity:0; visibility:hidden;">
+      <div class="result-panel-hd">
+        <span>Resultado</span>
+      </div>
+      <div class="result-panel-body">
+        <div class="result-rows">
+          <div class="result-row">
+            <span class="result-lbl">Precio base (USD × cotización)</span>
+            <span class="result-val" id="res-base">—</span>
+          </div>
+          <div class="result-row">
+            <span class="result-lbl">Costo financiero</span>
+            <span class="result-val" id="res-costo">—</span>
+          </div>
+          <div class="result-row">
+            <span class="result-lbl" style="color:#aaa; font-weight:600">Precio a Cobrar</span>
+            <span class="result-val pc" id="res-pc">—</span>
+          </div>
+        </div>
+        <div class="plazos-label">Precio final según plazo</div>
+        <div class="plazos" id="plazos"></div>
+      </div>
+    </div>
+
+    <div class="hint anim" id="hint">
+      Ingresá la cotización del dólar BNA (billete venta del día hábil anterior) para calcular.
+      Consultá en <a href="https://www.bna.com.ar/Personas" target="_blank">bna.com.ar/Personas →</a>
+    </div>
+
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════
+     TAB: PRESUPUESTO
+══════════════════════════════════════ -->
+<div id="tab-pres" class="tab-content">
+  <div class="container-wide">
+
+    <div id="pres-form">
+      <div class="pres-topbar">
+        <div class="page-hd" style="margin-bottom:0">
+          <h1>Generador de Presupuesto</h1>
+          <p>Completá los datos y descargá el presupuesto como PDF.</p>
+        </div>
+        <div class="btn-set">
+          <span class="pdf-loading" id="pdf-loading"><span class="pdf-spinner"></span> Generando PDF...</span>
+          <button class="btn-primary" id="btn-pdf" onclick="generarPDF()">
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+            Descargar PDF
+          </button>
+          <button class="btn-ghost" onclick="limpiarPresupuesto()">Nuevo</button>
+        </div>
+      </div>
+
+      <!-- Encabezado -->
+      <div class="block anim">
+        <div class="block-hd"><h2>Encabezado</h2></div>
+        <div class="block-body">
+          <div class="field-row">
+            <div class="field" style="max-width:160px">
+              <label>N° Presupuesto</label>
+              <input type="text" id="p-num">
+            </div>
+            <div class="field" style="max-width:160px">
+              <label>Fecha</label>
+              <input type="date" id="p-fecha">
+            </div>
+            <div class="field" style="max-width:110px">
+              <label>Validez (días)</label>
+              <input type="number" id="p-validez" value="7">
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Cliente -->
+      <div class="block anim">
+        <div class="block-hd"><h2>Cliente</h2></div>
+        <div class="block-body">
+          <div class="field-row">
+            <div class="field">
+              <label>Nombre / Razón social</label>
+              <input type="text" id="p-nombre" placeholder="Ej: Jersca S.A.">
+            </div>
+            <div class="field" style="max-width:210px">
+              <label>CUIT / DNI</label>
+              <input type="text" id="p-cuit" placeholder="30-71770544-7">
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Productos -->
+      <div class="block anim">
+        <div class="block-hd">
+          <h2>Productos</h2>
+          <span style="font-size:11px; color:#d4d4d8">⚠ Color no elegible por el cliente</span>
+        </div>
+        <div class="block-body">
+          <table class="prod-table">
+            <thead>
+              <tr>
+                <th style="width:30%">Modelo</th>
+                <th style="width:9%">Talle</th>
+                <th style="width:7%">Cant.</th>
+                <th style="width:15%">Precio unit. $</th>
+                <th style="width:13%">El precio es…</th>
+                <th style="width:15%; text-align:right">Subtotal (c/IVA)</th>
+                <th style="width:4%"></th>
+              </tr>
+            </thead>
+            <tbody id="prod-body"></tbody>
+          </table>
+          <button class="btn-add" onclick="addRow()">+ Agregar línea</button>
+        </div>
+      </div>
+
+      <!-- Condiciones + Totales -->
+      <div class="block anim">
+        <div class="block-body" style="display:flex; gap:48px; flex-wrap:wrap;">
+          <div style="flex:1; min-width:220px;">
+            <div style="font-size:10px; font-weight:600; text-transform:uppercase; letter-spacing:1.2px; color:var(--subtle); margin-bottom:14px;">Condiciones</div>
+            <div class="field" style="margin-bottom:10px">
+              <label>Forma de pago</label>
+              <select id="p-pago">
+                <option>Efectivo</option>
+                <option>Transferencia</option>
+                <option>Tarjeta de crédito</option>
+                <option>Link de pago</option>
+                <option>QR</option>
+              </select>
+            </div>
+            <div class="field">
+              <label>Notas</label>
+              <textarea id="p-notas" placeholder="El costo del traslado de la mercadería corre a cuenta del comprador."></textarea>
+            </div>
+          </div>
+
+          <div style="flex:1; min-width:220px;">
+            <div style="font-size:10px; font-weight:600; text-transform:uppercase; letter-spacing:1.2px; color:var(--subtle); margin-bottom:14px;">Totales</div>
+            <div class="totals">
+              <div class="t-row"><label>Subtotal (sin IVA)</label><span id="t-sub">$ 0</span></div>
+              <div class="t-row"><label>IVA (21%)</label><span id="t-iva">$ 0</span></div>
+              <div class="t-row">
+                <label>Descuento</label>
+                <span style="display:flex; align-items:center; gap:4px; color:var(--dark)">
+                  <input type="number" class="disc-in" id="t-desc" value="0" min="0" max="100" oninput="recalc()"> %
+                </span>
+              </div>
+              <div class="t-row grand"><label>Total ARS</label><span id="t-total">$ 0</span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div><!-- /pres-form -->
+
+  </div>
+</div>
+
+<script>
+// ════════════════════════════════════════
+// UTILS
+// ════════════════════════════════════════
+const $ = id => document.getElementById(id);
+const fmt = n => '$ ' + Math.round(n).toLocaleString('es-AR');
+
+// Date in header
+$('hd-date').textContent = new Date().toLocaleDateString('es-AR', { weekday:'short', day:'numeric', month:'long' });
+
+// ════════════════════════════════════════
+// GSAP — PAGE LOAD
+// ════════════════════════════════════════
+gsap.defaults({ ease: 'power3.out' });
+
+const mm = gsap.matchMedia();
+mm.add('(prefers-reduced-motion: no-preference)', () => {
+  const tl = gsap.timeline({ defaults: { ease: 'power3.out', duration: 0.5 } });
+  tl.from('header', { y: -10, autoAlpha: 0, duration: 0.4 })
+    .from('nav',    { autoAlpha: 0, duration: 0.3 }, '-=0.2')
+    .from('.page-hd', { y: 12, autoAlpha: 0, duration: 0.4 }, '-=0.15')
+    .from('.anim',    { y: 16, autoAlpha: 0, stagger: 0.07, duration: 0.4 }, '-=0.25');
+});
+
+// ════════════════════════════════════════
+// TABS
+// ════════════════════════════════════════
+let tabBusy = false;
+function switchTab(tab, btn) {
+  if (tabBusy) return;
+  const cur  = document.querySelector('.tab-content.active');
+  const next = $('tab-' + tab);
+  if (cur === next) return;
+  tabBusy = true;
+
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+
+  const outEls = cur.querySelectorAll('.anim, .result-panel, .hint');
+  gsap.to(outEls, {
+    y: -10, autoAlpha: 0, stagger: 0.03, duration: 0.18, ease: 'power2.in',
+    onComplete() {
+      cur.classList.remove('active');
+      next.classList.add('active');
+      const inEls = next.querySelectorAll('.anim, .hint');
+      gsap.set(inEls, { y: 14, autoAlpha: 0 });
+      gsap.to(inEls, {
+        y: 0, autoAlpha: 1, stagger: 0.06, duration: 0.4,
+        onComplete() { tabBusy = false; }
+      });
+      const rp = next.querySelector('#result-panel');
+      if (rp && rp.style.visibility !== 'hidden') {
+        gsap.set(rp, { y: 14, autoAlpha: 0 });
+        gsap.to(rp, { y: 0, autoAlpha: 1, duration: 0.4, delay: 0.1 });
+      }
+    }
+  });
+}
+
+// ════════════════════════════════════════
+// CALCULADORA
+// ════════════════════════════════════════
+const CFT = { 1:0, 3:0.0983, 6:0.1867, 9:0.4733, 12:0.6524, 18:1.0716 };
+let resultShown = false;
+
+function selectOpt(radio) {
+  document.querySelectorAll('.opt').forEach(el => el.classList.remove('on'));
+  radio.closest('.opt').classList.add('on');
+  gsap.fromTo(radio.closest('.opt'), { scale: 0.985 }, { scale: 1, duration: 0.22, ease: 'back.out(2)' });
+  calcular();
+}
+
+function calcular() {
+  const usd  = parseFloat($('precio-usd').value) || 0;
+  const cot  = parseFloat($('cotizacion').value)  || 0;
+  const tipo = document.querySelector('input[name="tipo"]:checked').value;
+  const rp   = $('result-panel');
+  const hint = $('hint');
+
+  if (!cot) {
+    if (resultShown) {
+      gsap.to(rp, { autoAlpha: 0, y: -8, duration: 0.22, onComplete: () => { rp.style.visibility = 'hidden'; } });
+      gsap.to(hint, { autoAlpha: 1, duration: 0.25 });
+      resultShown = false;
+    }
+    return;
+  }
+
+  const base = usd * cot;
+  let pc, costoStr;
+
+  if (tipo === 'nacional') {
+    pc = (usd * 0.045 * 1.21 + usd) * cot;
+    costoStr = `+4,5% × IVA 21% = ${fmt(pc - base)}`;
+  } else if (tipo === 'internacional') {
+    pc = (usd * 0.075 * 1.21 + usd) * cot;
+    costoStr = `+7,5% × IVA 21% = ${fmt(pc - base)}`;
+  } else {
+    pc = usd * cot * 1.018;
+    costoStr = `+1,8% = ${fmt(pc - base)}`;
+  }
+
+  $('res-base').textContent  = fmt(base);
+  $('res-costo').textContent = costoStr;
+  $('res-pc').textContent    = fmt(pc);
+
+  const grid = $('plazos');
+  grid.innerHTML = '';
+  for (const [m, cft] of Object.entries(CFT)) {
+    const pf    = pc * (1 + cft);
+    const cuota = m == 1 ? null : pf / +m;
+    const d = document.createElement('div');
+    d.className = 'plazo';
+    d.innerHTML = `
+      <div class="plazo-mes">${m == 1 ? 'Contado' : m + 'm'}</div>
+      <div class="plazo-tot">${fmt(pf)}</div>
+      ${cuota ? `<div class="plazo-cuota">${+m}x ${fmt(cuota)}</div>` : '<div class="plazo-cuota" style="color:#2a2a2a">—</div>'}
+    `;
+    grid.appendChild(d);
+  }
+
+  if (!resultShown) {
+    rp.style.visibility = 'visible';
+    gsap.to(hint, { autoAlpha: 0, duration: 0.18 });
+    gsap.fromTo(rp, { y: 14, autoAlpha: 0 }, { y: 0, autoAlpha: 1, duration: 0.4, delay: 0.05 });
+    gsap.from('.plazo', { y: 10, autoAlpha: 0, stagger: 0.04, duration: 0.3, delay: 0.25, ease: 'power2.out' });
+    resultShown = true;
+  } else {
+    gsap.from('.plazo', { scale: 0.95, autoAlpha: 0, stagger: 0.03, duration: 0.22, ease: 'back.out(1.5)' });
+  }
+}
+calcular();
+
+// ════════════════════════════════════════
+// PRESUPUESTO
+// ════════════════════════════════════════
+const MODELOS = [
+  'Teewing TurboForce XT',
+  'Teewing TurboForce Pro',
+  'Teewing Flux One A',
+  'Teewing Flux One Pro',
+  'TurboForce Frame',
+];
+const TALLES = ['M', 'L', 'XL'];
+
+const hoy  = new Date();
+$('p-fecha').value = hoy.toISOString().split('T')[0];
+const YEAR = hoy.getFullYear();
+let nextNum = parseInt(localStorage.getItem('tw-num') || '2') + 1;
+$('p-num').value = `${YEAR}-${String(nextNum).padStart(3,'0')}`;
+
+const mOpts = () => MODELOS.map(m => `<option>${m}</option>`).join('');
+const tOpts = () => TALLES.map(t => `<option>${t}</option>`).join('');
+
+function makeRow() {
+  const tr = document.createElement('tr');
+  tr.innerHTML = `
+    <td><select onchange="recalc()">${mOpts()}</select></td>
+    <td><select onchange="recalc()">${tOpts()}</select></td>
+    <td><input type="number" value="1" min="1" oninput="recalc()" style="width:48px"></td>
+    <td><input type="number" placeholder="0" oninput="recalc()" style="width:100%"></td>
+    <td><select onchange="recalc(this)" style="width:100px;font-size:12px">
+      <option value="con">Con IVA inc.</option>
+      <option value="sin">Sin IVA (neto)</option>
+    </select></td>
+    <td class="sub-cell">$ 0</td>
+    <td><button class="btn-del" onclick="delRow(this)">×</button></td>
+  `;
+  return tr;
+}
+
+function addRow() {
+  const row = makeRow();
+  gsap.set(row, { autoAlpha: 0, y: -4 });
+  $('prod-body').appendChild(row);
+  gsap.to(row, { autoAlpha: 1, y: 0, duration: 0.25, ease: 'power2.out' });
+  recalc();
+}
+
+function delRow(btn) {
+  if (document.querySelectorAll('#prod-body tr').length === 1) return;
+  const row = btn.closest('tr');
+  gsap.to(row, { autoAlpha: 0, x: 8, duration: 0.18, ease: 'power2.in',
+    onComplete: () => { row.remove(); recalc(); }
+  });
+}
+
+function recalc(changedSel) {
+  let subSinIVA = 0, ivaTotal = 0;
+  document.querySelectorAll('#prod-body tr').forEach(row => {
+    const sel    = row.querySelectorAll('select');
+    const inp    = row.querySelectorAll('input[type="number"]');
+    const cant   = parseFloat(inp[0].value) || 0;
+    const precio = parseFloat(inp[1].value) || 0;
+    const mode   = sel[2].value; // sel[0]=modelo, sel[1]=talle, sel[2]=IVA
+    let pC, pS, iva;
+    if (mode === 'con') {
+      // Precio ingresado ya incluye IVA
+      pC = precio; pS = precio / 1.21; iva = precio - pS;
+    } else {
+      // Precio ingresado es neto (sin IVA)
+      pS = precio; iva = precio * 0.21; pC = precio + iva;
+    }
+    subSinIVA += cant * pS;
+    ivaTotal  += cant * iva;
+    const cell = row.querySelector('.sub-cell');
+    const newVal = fmt(cant * pC);
+    if (cell.textContent !== newVal) {
+      cell.textContent = newVal;
+      // Flash verde en la celda subtotal cuando cambia
+      gsap.fromTo(cell, { color: '#16a34a' }, { color: '#0a0a0a', duration: 0.45, ease: 'power2.out' });
+    }
+  });
+
+  const bruto = subSinIVA + ivaTotal;
+  const desc  = parseFloat($('t-desc').value) || 0;
+  const dv    = bruto * desc / 100;
+  const total = bruto - dv;
+
+  $('t-sub').textContent = fmt(subSinIVA);
+  $('t-iva').textContent = fmt(ivaTotal);
+
+  const el = $('t-total');
+  const nv = fmt(total);
+  if (el.textContent !== nv) {
+    gsap.fromTo(el, { color: '#16a34a' }, { color: '#0a0a0a', duration: 0.4, ease: 'power2.out' });
+    el.textContent = nv;
+  }
+}
+
+// init primera fila
+$('prod-body').appendChild(makeRow());
+recalc();
+
+// ════════════════════════════════════════
+// LOGO LOADER — intenta obtener base64 del logo
+// ════════════════════════════════════════
+let logoB64 = null;
+
+(function loadLogo() {
+  const img = new Image();
+  img.onload = () => {
+    try {
+      const c = document.createElement('canvas');
+      c.width = img.naturalWidth; c.height = img.naturalHeight;
+      c.getContext('2d').drawImage(img, 0, 0);
+      logoB64 = c.toDataURL('image/jpeg', 0.92);
+    } catch(e) { /* CORS taint — PDF usará texto */ }
+  };
+  img.onerror = () => {};
+  img.src = 'teewing.jpeg';
+})();
+
+// ════════════════════════════════════════
+// GENERADOR DE PDF CON jsPDF
+// ════════════════════════════════════════
+async function generarPDF() {
+  const numStr = $('p-num').value;
+  const fi     = $('p-fecha').value;
+  const val    = $('p-validez').value;
+  const nombre = $('p-nombre').value;
+  const cuit   = $('p-cuit').value;
+  const pago   = $('p-pago').value;
+  const notas  = $('p-notas').value;
+  const desc   = parseFloat($('t-desc').value) || 0;
+  const fechaStr = new Date(fi + 'T12:00:00').toLocaleDateString('es-AR', {
+    day:'numeric', month:'long', year:'numeric'
+  });
+
+  // Recolectar productos
+  const productos = [];
+  let subSinIVA = 0, ivaTotal = 0;
+  document.querySelectorAll('#prod-body tr').forEach(row => {
+    const sel  = row.querySelectorAll('select');
+    const inp  = row.querySelectorAll('input[type="number"]');
+    const modelo = sel[0].value, talle = sel[1].value, mode = sel[2].value;
+    const cant = parseFloat(inp[0].value) || 0;
+    const precio = parseFloat(inp[1].value) || 0;
+    let pC, pS, iva;
+    if (mode === 'con') { pC = precio; pS = precio/1.21; iva = precio - pS; }
+    else                { pS = precio; iva = precio*0.21; pC = precio + iva; }
+    subSinIVA += cant * pS;
+    ivaTotal  += cant * iva;
+    productos.push({ modelo, talle, cant, pC, sub: cant * pC });
+  });
+
+  const bruto = subSinIVA + ivaTotal;
+  const dv    = bruto * desc / 100;
+  const total = bruto - dv;
+
+  // Mostrar spinner
+  const loading = $('pdf-loading'), btnPDF = $('btn-pdf');
+  loading.classList.add('show'); btnPDF.disabled = true;
+
+  // Pequeño delay para que el spinner se vea
+  await new Promise(r => setTimeout(r, 80));
+
+  try {
+    const { jsPDF } = window.jspdf;
+    const doc = new jsPDF({ unit: 'mm', format: 'a4', putOnlyUsedFonts: true });
+
+    const pw = 210, margin = 16, cw = pw - margin * 2;
+    const fmtPDF = n => '$ ' + Math.round(n).toLocaleString('es-AR');
+    const GRAY   = [145, 145, 150];
+    const DARK   = [10, 10, 10];
+    const GREEN  = [22, 163, 74];
+
+    // ── HEADER BAR ─────────────────────────────
+    doc.setFillColor(0, 0, 0);
+    doc.rect(0, 0, pw, 24, 'F');
+
+    // Logo o texto de marca
+    if (logoB64) {
+      // Logo JPEG (fondo negro): colocarlo en el header negro
+      // Calcular dimensiones para que encaje en 50x18mm aprox
+      doc.addImage(logoB64, 'JPEG', margin, 3, 52, 18);
+    } else {
+      // Fallback: texto TEEWING en blanco
+      doc.setFont('helvetica', 'bold');
+      doc.setFontSize(18);
+      doc.setTextColor(255, 255, 255);
+      doc.text('TEEWING', margin, 15, { charSpace: 3 });
+    }
+
+    // Label derecha "PRESUPUESTO COMERCIAL"
+    doc.setFont('helvetica', 'normal');
+    doc.setFontSize(7);
+    doc.setTextColor(80, 80, 80);
+    doc.text('PRESUPUESTO COMERCIAL', pw - margin, 10, { align: 'right', charSpace: 1 });
+
+    // ── META (N°, FECHA, VALIDEZ) ────────────────
+    let y = 32;
+    // Caja de meta info, alineada a la derecha
+    doc.setFontSize(7.5);
+    doc.setTextColor(...GRAY);
+    doc.text('N° DE PRESUPUESTO', pw - margin, y, { align: 'right' });
+    y += 4.5;
+    doc.setFont('helvetica', 'bold');
+    doc.setFontSize(11);
+    doc.setTextColor(...DARK);
+    doc.text(numStr, pw - margin, y, { align: 'right' });
+    y += 5;
+    doc.setFont('helvetica', 'normal');
+    doc.setFontSize(7.5);
+    doc.setTextColor(...GRAY);
+    doc.text(`Fecha: ${fechaStr}   ·   Validez: ${val} días`, pw - margin, y, { align: 'right' });
+
+    // ── CLIENTE ──────────────────────────────────
+    y = 32;
+    doc.setFontSize(7);
+    doc.setTextColor(...GRAY);
+    doc.setFont('helvetica', 'bold');
+    doc.text('DATOS DEL CLIENTE', margin, y);
+    y += 5;
+    doc.setFont('helvetica', 'bold');
+    doc.setFontSize(11);
+    doc.setTextColor(...DARK);
+    doc.text(nombre || '—', margin, y);
+    y += 4.5;
+    doc.setFont('helvetica', 'normal');
+    doc.setFontSize(8.5);
+    doc.setTextColor(...GRAY);
+    doc.text(cuit ? `CUIT / DNI: ${cuit}` : '', margin, y);
+
+    // ── LÍNEA SEPARADORA ─────────────────────────
+    y = 60;
+    doc.setDrawColor(228, 228, 231);
+    doc.setLineWidth(0.3);
+    doc.line(margin, y, pw - margin, y);
+
+    // ── TABLA DE PRODUCTOS ───────────────────────
+    y += 6;
+    doc.setFontSize(7);
+    doc.setTextColor(...GRAY);
+    doc.setFont('helvetica', 'bold');
+    doc.text('PRODUCTOS', margin, y);
+    y += 3;
+
+    const prodRows = productos.map(p => [
+      p.modelo,
+      p.talle,
+      String(p.cant),
+      fmtPDF(p.pC),
+      fmtPDF(p.sub)
+    ]);
+
+    doc.autoTable({
+      startY: y,
+      margin: { left: margin, right: margin },
+      head: [['Modelo', 'Talle', 'Cant.', 'Precio unit. (c/IVA)', 'Subtotal']],
+      body: prodRows,
+      styles: {
+        font: 'helvetica',
+        fontSize: 9,
+        cellPadding: { top: 4, bottom: 4, left: 4, right: 4 },
+        textColor: DARK,
+        lineColor: [228, 228, 231],
+        lineWidth: 0.2,
+      },
+      headStyles: {
+        fillColor: [245, 245, 244],
+        textColor: GRAY,
+        fontSize: 7.5,
+        fontStyle: 'bold',
+        halign: 'left',
+      },
+      columnStyles: {
+        0: { cellWidth: 'auto' },
+        1: { cellWidth: 18, halign: 'center' },
+        2: { cellWidth: 14, halign: 'center' },
+        3: { cellWidth: 38, halign: 'right' },
+        4: { cellWidth: 38, halign: 'right', fontStyle: 'bold' },
+      },
+      alternateRowStyles: { fillColor: [250, 250, 250] },
+      tableLineColor: [228, 228, 231],
+      tableLineWidth: 0.2,
+    });
+
+    y = doc.lastAutoTable.finalY + 6;
+
+    // ── LÍNEA ─────────────────────────────────────
+    doc.setDrawColor(228, 228, 231);
+    doc.line(margin, y, pw - margin, y);
+    y += 6;
+
+    // ── TOTALES (alineados a la derecha) ──────────
+    const totX = pw - margin;
+    const totLblX = pw - margin - 44;
+
+    const totRow = (lbl, val, bold = false) => {
+      doc.setFont('helvetica', bold ? 'bold' : 'normal');
+      doc.setFontSize(bold ? 10 : 8.5);
+      if (bold) doc.setTextColor(...DARK); else doc.setTextColor(...GRAY);
+      doc.text(lbl, totLblX, y, { align: 'right' });
+      doc.text(val, totX, y, { align: 'right' });
+      y += bold ? 6 : 5;
+    };
+
+    totRow('Subtotal (sin IVA)', fmtPDF(subSinIVA));
+    totRow('IVA (21%)', fmtPDF(ivaTotal));
+    if (desc > 0) totRow(`Descuento (${desc}%)`, `- ${fmtPDF(dv)}`);
+
+    // Línea antes del total
+    doc.setDrawColor(...DARK);
+    doc.setLineWidth(0.5);
+    doc.line(totLblX - 30, y - 1, totX, y - 1);
+    doc.setLineWidth(0.3);
+
+    totRow('TOTAL ARS', fmtPDF(total), true);
+    y += 2;
+
+    // Nota IVA
+    doc.setFont('helvetica', 'normal');
+    doc.setFontSize(7);
+    doc.setTextColor(...GRAY);
+    doc.text('Precios en ARS con IVA incluido.', totX, y, { align: 'right' });
+    y += 8;
+
+    // ── LÍNEA ─────────────────────────────────────
+    doc.setDrawColor(228, 228, 231);
+    doc.setLineWidth(0.3);
+    doc.line(margin, y, pw - margin, y);
+    y += 6;
+
+    // ── CONDICIONES ───────────────────────────────
+    doc.setFont('helvetica', 'bold');
+    doc.setFontSize(7);
+    doc.setTextColor(...GRAY);
+    doc.text('CONDICIONES DE PAGO', margin, y);
+    y += 5;
+    doc.setFont('helvetica', 'normal');
+    doc.setFontSize(9);
+    doc.setTextColor(...DARK);
+    doc.text(`Forma de pago: ${pago}     ·     Validez: ${val} días`, margin, y);
+    y += 8;
+
+    // ── NOTAS ─────────────────────────────────────
+    if (notas.trim()) {
+      doc.setFont('helvetica', 'bold');
+      doc.setFontSize(7);
+      doc.setTextColor(...GRAY);
+      doc.text('NOTAS', margin, y);
+      y += 5;
+      doc.setFont('helvetica', 'normal');
+      doc.setFontSize(8.5);
+      doc.setTextColor(100, 100, 100);
+      const lines = doc.splitTextToSize(notas, cw);
+      doc.text(lines, margin, y);
+      y += lines.length * 4.5 + 6;
+    }
+
+    // ── FOOTER ────────────────────────────────────
+    const footY = 285;
+    doc.setDrawColor(228, 228, 231);
+    doc.line(margin, footY, pw - margin, footY);
+    doc.setFont('helvetica', 'normal');
+    doc.setFontSize(7);
+    doc.setTextColor(...GRAY);
+    doc.text(
+      `Presupuesto N° ${numStr}  ·  Válido por ${val} días desde la fecha de emisión  ·  teewing-ebikes.com.ar`,
+      pw / 2, footY + 4, { align: 'center' }
+    );
+
+    // ── GUARDAR ───────────────────────────────────
+    const numP = parseInt(numStr.split('-')[1]) || nextNum;
+    localStorage.setItem('tw-num', numP.toString());
+    doc.save(`Presupuesto-Teewing-${numStr}.pdf`);
+
+  } catch(err) {
+    alert('Error al generar PDF: ' + err.message);
+    console.error(err);
+  } finally {
+    loading.classList.remove('show');
+    btnPDF.disabled = false;
+  }
+}
+
+function limpiarPresupuesto() {
+  if (!confirm('¿Empezar un nuevo presupuesto?')) return;
+  nextNum++;
+  localStorage.setItem('tw-num', nextNum.toString());
+  $('p-num').value     = `${YEAR}-${String(nextNum).padStart(3,'0')}`;
+  $('p-fecha').value   = new Date().toISOString().split('T')[0];
+  $('p-validez').value = '7';
+  $('p-nombre').value  = '';
+  $('p-cuit').value    = '';
+  $('p-notas').value   = '';
+  $('t-desc').value    = '0';
+  const tb = $('prod-body'); tb.innerHTML = '';
+  const row = makeRow();
+  tb.appendChild(row);
+  gsap.from(row, { autoAlpha: 0, y: -4, duration: 0.25 });
+  recalc();
+}
+</script>
+</body>
+</html>
