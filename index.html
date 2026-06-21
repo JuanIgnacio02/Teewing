@@ -430,6 +430,76 @@
       opacity: 0; visibility: hidden; pointer-events: none;
     }
     #toast .dot { width: 7px; height: 7px; border-radius: 50%; background: var(--green-l); }
+
+    /* ══════════════════════════════════════
+       RESPONSIVE / MOBILE
+    ══════════════════════════════════════ */
+    @media (max-width: 720px) {
+      header { padding: 0 16px; }
+      .hd-left { gap: 14px; }
+      nav {
+        padding: 0 16px;
+        overflow-x: auto;
+        -webkit-overflow-scrolling: touch;
+        scrollbar-width: none;
+      }
+      nav::-webkit-scrollbar { display: none; }
+      .tab-btn { margin-right: 22px; }
+
+      .container, .container-wide { padding: 26px 16px 80px; }
+      .page-hd h1 { font-size: 22px; }
+      .page-hd p { font-size: 13px; }
+
+      .block-hd { flex-wrap: wrap; gap: 4px 10px; }
+
+      /* Tabla de productos: scroll horizontal sin romper el layout */
+      .table-wrap {
+        overflow-x: auto;
+        -webkit-overflow-scrolling: touch;
+        margin: 0 -4px;
+      }
+      .prod-table { min-width: 560px; }
+      .prod-foot { flex-wrap: wrap; }
+
+      /* Resultado: que la etiqueta no pise el valor */
+      .result-panel-body { padding: 18px 16px; }
+      .result-row { gap: 10px; }
+      .result-lbl { min-width: 0; }
+      .result-val { flex-shrink: 0; white-space: nowrap; }
+      .result-val.pc { font-size: 26px; }
+      .plazos { grid-template-columns: repeat(3, 1fr); }
+      .breakdown-legend { flex-wrap: wrap; gap: 8px 16px; }
+
+      /* Opciones de cobro */
+      .opt-mid { min-width: 0; }
+      .opt-name { line-height: 1.25; }
+
+      /* Totales a ancho completo */
+      .totals { max-width: none; }
+
+      /* Top bar del presupuesto apilada */
+      .pres-topbar { flex-direction: column; align-items: stretch; gap: 14px; }
+      .pres-topbar .btn-set { flex-wrap: wrap; }
+      .btn-primary, .btn-ghost { flex: 1; justify-content: center; }
+
+      /* Tooltips que no se salgan de pantalla */
+      .info::after { width: min(230px, 74vw); }
+    }
+
+    @media (max-width: 480px) {
+      .hd-right { display: none; }       /* fecha del header */
+      .page-hd h1 { font-size: 20px; }
+      .page-hd .eyebrow { font-size: 9px; }
+
+      /* Campos apilados (anula los max-width inline) */
+      .field-row { flex-direction: column; gap: 14px; }
+      .field { min-width: 0 !important; }
+      .field[style] { max-width: none !important; }
+
+      .plazos { grid-template-columns: repeat(2, 1fr); }
+      .result-val.pc { font-size: 23px; }
+      .result-panel-hd { padding: 13px 16px; }
+    }
   </style>
 </head>
 <body>
@@ -650,20 +720,22 @@
           <span style="font-size:11px; color:#c4c4c8">⚠ Color no elegible por el cliente</span>
         </div>
         <div class="block-body">
-          <table class="prod-table">
-            <thead>
-              <tr>
-                <th style="width:30%">Modelo</th>
-                <th style="width:9%">Talle</th>
-                <th style="width:7%">Cant.</th>
-                <th style="width:15%">Precio unit. $</th>
-                <th style="width:13%">El precio es…</th>
-                <th style="width:15%; text-align:right">Subtotal (c/IVA)</th>
-                <th style="width:4%"></th>
-              </tr>
-            </thead>
-            <tbody id="prod-body"></tbody>
-          </table>
+          <div class="table-wrap">
+            <table class="prod-table">
+              <thead>
+                <tr>
+                  <th style="width:30%">Modelo</th>
+                  <th style="width:9%">Talle</th>
+                  <th style="width:7%">Cant.</th>
+                  <th style="width:15%">Precio unit. $</th>
+                  <th style="width:13%">El precio es…</th>
+                  <th style="width:15%; text-align:right">Subtotal (c/IVA)</th>
+                  <th style="width:4%"></th>
+                </tr>
+              </thead>
+              <tbody id="prod-body"></tbody>
+            </table>
+          </div>
           <button class="btn-add" onclick="addRow()">+ Agregar línea</button>
           <div class="prod-foot">
             <span><b id="f-items">0</b> líneas</span>
@@ -1110,10 +1182,14 @@ async function generarPDF() {
     const DARK = [17,17,19], GRAY = [110,110,118], LGRAY = [150,150,158],
           GREEN = [22,163,74], GREENL = [34,197,94], LINE = [228,228,231], SOFT = [247,247,245];
 
+    const eyebrow = (txt, x, yy) => { doc.setFont('helvetica','bold'); doc.setFontSize(7); doc.setTextColor(...LGRAY); doc.text(txt, x, yy); };
+    const validoHasta = new Date(new Date(fi + 'T12:00:00').getTime() + (parseInt(val) || 0) * 86400000)
+      .toLocaleDateString('es-AR', { day:'numeric', month:'long', year:'numeric' });
+
     // ── HEADER ─────────────────────────────────────────
     const hdH = 30;
     doc.setFillColor(0,0,0); doc.rect(0,0,pw,hdH,'F');
-    doc.setFillColor(...GREEN); doc.rect(0,hdH,pw,1,'F'); // acento verde
+    doc.setFillColor(...GREEN); doc.rect(0,hdH,pw,1,'F'); // fina línea de acento
     if (logoB64) {
       const logoH = 13, logoW = Math.min(logoH * (logoAspect || 3.1), 60);
       doc.addImage(logoB64, 'JPEG', margin, (hdH - logoH) / 2, logoW, logoH);
@@ -1121,62 +1197,64 @@ async function generarPDF() {
       doc.setFont('helvetica','bold'); doc.setFontSize(19); doc.setTextColor(255,255,255);
       doc.text('TEEWING', margin, 18, { charSpace: 3 });
     }
-    doc.setFont('helvetica','bold'); doc.setFontSize(16); doc.setTextColor(255,255,255);
-    doc.text('PRESUPUESTO', pw - margin, 15, { align: 'right' });
-    doc.setFont('helvetica','normal'); doc.setFontSize(7.5); doc.setTextColor(150,150,155);
-    doc.text('Documento comercial — no válido como factura', pw - margin, 20.5, { align: 'right' });
+    doc.setFont('helvetica','bold'); doc.setFontSize(15); doc.setTextColor(255,255,255);
+    doc.text('PRESUPUESTO', pw - margin, 14, { align: 'right' });
+    doc.setFont('helvetica','normal'); doc.setFontSize(8); doc.setTextColor(165,165,170);
+    doc.text(`N°  ${numStr}`, pw - margin, 19.5, { align: 'right' });
 
-    // ── CLIENTE (izq) + META (caja der) ────────────────
-    let y = 42;
-    doc.setFont('helvetica','bold'); doc.setFontSize(7.5); doc.setTextColor(...LGRAY);
-    doc.text('PRESUPUESTADO A', margin, y);
-    doc.setFont('helvetica','bold'); doc.setFontSize(13.5); doc.setTextColor(...DARK);
-    doc.text(nombre, margin, y + 7);
-    if (cuit) {
-      doc.setFont('helvetica','normal'); doc.setFontSize(9); doc.setTextColor(...GRAY);
-      doc.text(`CUIT / DNI: ${cuit}`, margin, y + 13);
-    }
+    // ── EMISOR (izq) + CLIENTE / META (der) ────────────
+    const y0 = 41;
+    eyebrow('EMISOR', margin, y0);
+    doc.setFont('helvetica','bold'); doc.setFontSize(11.5); doc.setTextColor(...DARK);
+    doc.text(EMPRESA.nombre, margin, y0 + 6);
+    let ey = y0 + 10.5;
+    if (EMPRESA.rubro) { doc.setFont('helvetica','normal'); doc.setFontSize(8); doc.setTextColor(...GRAY); doc.text(EMPRESA.rubro, margin, ey); ey += 4.4; }
+    doc.setFont('helvetica','normal'); doc.setFontSize(8); doc.setTextColor(...GRAY);
+    [EMPRESA.cuit && `CUIT: ${EMPRESA.cuit}`, EMPRESA.domicilio, EMPRESA.tel && `Tel: ${EMPRESA.tel}`, EMPRESA.email, EMPRESA.web]
+      .filter(Boolean).forEach(l => { doc.text(l, margin, ey); ey += 4.4; });
 
-    // Caja meta a la derecha
-    const boxW = 68, boxX = pw - margin - boxW, boxY = y - 5, boxH = 25, pad = 5.5;
-    doc.setFillColor(...SOFT); doc.setDrawColor(...LINE); doc.setLineWidth(0.2);
-    doc.roundedRect(boxX, boxY, boxW, boxH, 2.5, 2.5, 'FD');
-    let by = boxY + 6.5;
-    const metaRow = (lbl, value, strong) => {
-      doc.setFont('helvetica','normal'); doc.setFontSize(7.5); doc.setTextColor(...LGRAY);
-      doc.text(lbl, boxX + pad, by);
-      doc.setFont('helvetica', strong ? 'bold' : 'normal'); doc.setFontSize(strong ? 10.5 : 8.5);
-      doc.setTextColor(...DARK);
-      doc.text(value, boxX + boxW - pad, by, { align: 'right' });
-      by += 6.5;
+    // Cliente (columna derecha)
+    const cx = 113;
+    eyebrow('CLIENTE', cx, y0);
+    doc.setFont('helvetica','bold'); doc.setFontSize(11.5); doc.setTextColor(...DARK);
+    doc.text(nombre, cx, y0 + 6);
+    let cy = y0 + 10.5;
+    if (cuit) { doc.setFont('helvetica','normal'); doc.setFontSize(8); doc.setTextColor(...GRAY); doc.text(`CUIT / DNI: ${cuit}`, cx, cy); cy += 4.4; }
+    cy += 2.5;
+    doc.setFontSize(8);
+    const metaLine = (lbl, v) => {
+      doc.setFont('helvetica','normal'); doc.setTextColor(...LGRAY); doc.text(lbl, cx, cy);
+      doc.setFont('helvetica','bold'); doc.setTextColor(...DARK); doc.text(v, pw - margin, cy, { align:'right' });
+      cy += 4.8;
     };
-    metaRow('N° Presupuesto', numStr, true);
-    metaRow('Fecha de emisión', fechaStr);
-    metaRow('Validez', `${val} días`);
+    metaLine('Fecha de emisión', fechaStr);
+    metaLine('Válido hasta', validoHasta);
 
-    // ── TABLA DE PRODUCTOS ─────────────────────────────
-    y = Math.max(y + 20, boxY + boxH + 9);
-    doc.setFont('helvetica','bold'); doc.setFontSize(7.5); doc.setTextColor(...LGRAY);
-    doc.text('DETALLE', margin, y); y += 2.5;
+    // Regla separadora
+    let y = Math.max(ey, cy) + 5;
+    doc.setDrawColor(...LINE); doc.setLineWidth(0.3); doc.line(margin, y, pw - margin, y);
 
+    // ── DETALLE ────────────────────────────────────────
+    y += 7;
+    eyebrow('DETALLE', margin, y); y += 2.5;
     const prodRows = productos.map(p => [p.modelo, p.talle, String(p.cant), fmtPDF(p.pC), fmtPDF(p.sub)]);
     doc.autoTable({
       startY: y, margin: { left: margin, right: margin },
       head: [['Modelo', 'Talle', 'Cant.', 'Precio unit. (c/IVA)', 'Subtotal']],
       body: prodRows,
-      styles: { font:'helvetica', fontSize:9, cellPadding:{top:3.6,bottom:3.6,left:4,right:4}, textColor:DARK, lineColor:LINE, lineWidth:0.1 },
-      headStyles: { fillColor:DARK, textColor:[255,255,255], fontSize:7.5, fontStyle:'bold', halign:'left', cellPadding:{top:3.6,bottom:3.6,left:4,right:4} },
-      columnStyles: { 0:{cellWidth:'auto',fontStyle:'bold'}, 1:{cellWidth:18,halign:'center'}, 2:{cellWidth:14,halign:'center'}, 3:{cellWidth:40,halign:'right'}, 4:{cellWidth:38,halign:'right',fontStyle:'bold'} },
+      styles: { font:'helvetica', fontSize:9, cellPadding:{top:3.8,bottom:3.8,left:4,right:4}, textColor:DARK, lineColor:LINE, lineWidth:0.1 },
+      headStyles: { fillColor:DARK, textColor:[255,255,255], fontSize:7.5, fontStyle:'bold', halign:'left', cellPadding:{top:3.8,bottom:3.8,left:4,right:4} },
+      columnStyles: { 0:{cellWidth:'auto',fontStyle:'bold'}, 1:{cellWidth:18,halign:'center'}, 2:{cellWidth:18,halign:'center'}, 3:{cellWidth:40,halign:'right'}, 4:{cellWidth:38,halign:'right',fontStyle:'bold'} },
       alternateRowStyles: { fillColor:[250,250,249] },
       tableLineColor: LINE, tableLineWidth: 0.1,
     });
-    y = doc.lastAutoTable.finalY + 9;
+    y = doc.lastAutoTable.finalY + 10;
 
     // ── TOTALES (panel a la derecha) ───────────────────
     const tW = 80, tX = pw - margin - tW;
     let ty = y;
     const sumRow = (lbl, value, opt = {}) => {
-      doc.setFont('helvetica', opt.bold ? 'bold' : 'normal'); doc.setFontSize(8.5);
+      doc.setFont('helvetica', 'normal'); doc.setFontSize(8.5);
       doc.setTextColor(...(opt.green ? GREEN : GRAY));
       doc.text(lbl, tX, ty);
       doc.text(value, pw - margin, ty, { align: 'right' });
@@ -1186,41 +1264,54 @@ async function generarPDF() {
     sumRow('IVA (21%)', fmtPDF(ivaTotal));
     if (desc > 0) sumRow(`Descuento (${desc}%)`, `- ${fmtPDF(dv)}`, { green: true });
 
-    // Barra TOTAL destacada
+    // Barra TOTAL sobria: fondo oscuro, monto en blanco, acento verde a la izquierda
     ty += 1.5;
-    doc.setFillColor(...DARK); doc.roundedRect(tX - 5, ty - 4.8, tW + 5, 11, 1.8, 1.8, 'F');
-    doc.setFont('helvetica','bold'); doc.setFontSize(10); doc.setTextColor(255,255,255);
-    doc.text('TOTAL ARS', tX, ty + 1.7);
-    doc.setFontSize(12); doc.setTextColor(...GREENL);
-    doc.text(fmtPDF(total), pw - margin, ty + 1.8, { align: 'right' });
+    const barY = ty - 4.9, barH = 11;
+    doc.setFillColor(...DARK); doc.roundedRect(tX - 5, barY, tW + 5, barH, 1.6, 1.6, 'F');
+    doc.setFillColor(...GREEN); doc.rect(tX - 5, barY + 1.4, 1.6, barH - 2.8, 'F');
+    doc.setFont('helvetica','bold'); doc.setFontSize(9.5); doc.setTextColor(205,205,210);
+    doc.text('TOTAL', tX + 1, ty + 1.8);
+    doc.setFontSize(12.5); doc.setTextColor(255,255,255);
+    doc.text(fmtPDF(total), pw - margin, ty + 2, { align: 'right' });
     ty += 11;
     doc.setFont('helvetica','normal'); doc.setFontSize(6.8); doc.setTextColor(...LGRAY);
-    doc.text('Precios en pesos argentinos, IVA incluido.', pw - margin, ty, { align: 'right' });
+    doc.text('Importe en pesos argentinos · IVA incluido', pw - margin, ty, { align: 'right' });
 
-    // ── CONDICIONES + NOTAS (izquierda) ────────────────
+    // ── CONDICIONES + OBSERVACIONES (izquierda) ────────
     let yc = y;
-    doc.setFont('helvetica','bold'); doc.setFontSize(7.5); doc.setTextColor(...LGRAY);
-    doc.text('CONDICIONES', margin, yc); yc += 5.5;
+    eyebrow('CONDICIONES', margin, yc); yc += 5.5;
     doc.setFont('helvetica','normal'); doc.setFontSize(9); doc.setTextColor(...DARK);
-    doc.text(`Forma de pago: ${pago}`, margin, yc); yc += 5;
-    doc.text(`Validez de la oferta: ${val} días`, margin, yc); yc += 9;
+    doc.text(`Forma de pago:  ${pago}`, margin, yc); yc += 5;
+    doc.text(`Validez:  ${val} días (hasta ${validoHasta})`, margin, yc); yc += 5;
+    doc.text('Moneda:  Pesos argentinos (ARS) — IVA incluido', margin, yc); yc += 9;
 
     if (notas.trim()) {
-      doc.setFont('helvetica','bold'); doc.setFontSize(7.5); doc.setTextColor(...LGRAY);
-      doc.text('NOTAS', margin, yc); yc += 5;
+      eyebrow('OBSERVACIONES', margin, yc); yc += 5;
       doc.setFont('helvetica','normal'); doc.setFontSize(8.5); doc.setTextColor(90,90,95);
       const lines = doc.splitTextToSize(notas, tX - margin - 6); // ancho hasta el panel de totales
       doc.text(lines, margin, yc); yc += lines.length * 4.4;
     }
 
-    // ── FOOTER ─────────────────────────────────────────
+    // ── ACEPTACIÓN / FIRMAS ────────────────────────────
     const footY = 284;
+    let accY = Math.max(Math.max(ty, yc) + 18, footY - 34);
+    eyebrow('ACEPTACIÓN DEL PRESUPUESTO', margin, accY);
+    const sigY = accY + 17, sigW = 74;
+    doc.setDrawColor(...DARK); doc.setLineWidth(0.3);
+    doc.line(margin, sigY, margin + sigW, sigY);
+    doc.line(pw - margin - sigW, sigY, pw - margin, sigY);
+    doc.setFont('helvetica','normal'); doc.setFontSize(7.5); doc.setTextColor(...GRAY);
+    doc.text('Firma y aclaración del cliente', margin, sigY + 4.5);
+    doc.text(`Por ${EMPRESA.nombre}`, pw - margin - sigW, sigY + 4.5);
+
+    // ── FOOTER ─────────────────────────────────────────
     doc.setDrawColor(...LINE); doc.setLineWidth(0.3); doc.line(margin, footY, pw - margin, footY);
-    doc.setFont('helvetica','bold'); doc.setFontSize(8.5); doc.setTextColor(...DARK);
-    doc.text('TEEWING', margin, footY + 5.5);
+    doc.setFont('helvetica','bold'); doc.setFontSize(8); doc.setTextColor(...DARK);
+    doc.text(EMPRESA.nombre, margin, footY + 5.5);
     doc.setFont('helvetica','normal'); doc.setFontSize(7); doc.setTextColor(...LGRAY);
-    doc.text(' e-bikes', margin + 17, footY + 5.5);
-    doc.text(`Presupuesto N° ${numStr}  ·  teewing-ebikes.com.ar`, pw - margin, footY + 5.5, { align: 'right' });
+    const contacto = [EMPRESA.web, EMPRESA.email, EMPRESA.tel].filter(Boolean).join('   ·   ');
+    if (contacto) doc.text(contacto, pw - margin, footY + 5.5, { align: 'right' });
+    doc.text(`Presupuesto N° ${numStr}`, pw / 2, footY + 5.5, { align: 'center' });
 
     const numP = parseInt(numStr.split('-')[1]) || nextNum;
     localStorage.setItem('tw-num', numP.toString());
