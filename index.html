@@ -432,6 +432,90 @@
     #toast .dot { width: 7px; height: 7px; border-radius: 50%; background: var(--green-l); }
 
     /* ══════════════════════════════════════
+       OPCIONES — ÍCONOS Y MICRO-INTERACCIONES
+    ══════════════════════════════════════ */
+    .opt {
+      transition: border-color 0.15s, background 0.15s, box-shadow 0.18s, transform 0.18s;
+    }
+    .opt:hover { transform: translateY(-1px); box-shadow: var(--shadow-sm); }
+    .opt-icon {
+      width: 34px; height: 34px; border-radius: 8px; flex-shrink: 0;
+      display: inline-flex; align-items: center; justify-content: center;
+      background: #f4f4f5; color: var(--gray);
+      border: 1px solid var(--rule);
+      transition: background 0.18s, color 0.18s, border-color 0.18s;
+    }
+    .opt.on .opt-icon { background: var(--green); border-color: var(--green); color: #fff; }
+
+    /* ══════════════════════════════════════
+       PANEL DE AJUSTES (TASAS EDITABLES)
+    ══════════════════════════════════════ */
+    .gear-btn {
+      font-family: inherit; font-size: 11px; font-weight: 600;
+      color: var(--gray); background: #fafafa;
+      border: 1px solid var(--rule); border-radius: 6px;
+      padding: 6px 11px; cursor: pointer;
+      display: inline-flex; align-items: center; gap: 6px;
+      letter-spacing: 0.3px;
+      transition: color 0.15s, border-color 0.15s, background 0.15s;
+    }
+    .gear-btn:hover { color: var(--dark); border-color: #b8b8bc; background: #fff; }
+    .gear-btn svg { display: block; }
+    .gear-btn.open { color: var(--green-d); border-color: var(--green); background: var(--green-dim); }
+    .chip-mod {
+      font-size: 9px; font-weight: 700; letter-spacing: 0.5px; text-transform: uppercase;
+      color: var(--amber); background: #fef3c7; border-radius: 20px; padding: 2px 7px;
+    }
+
+    .settings-panel { display: none; overflow: hidden; border-top: 1px solid var(--rule); }
+    .settings-inner { padding: 18px 20px 20px; background: #fcfcfb; }
+    .set-cols {
+      display: grid; grid-template-columns: 1fr 1fr;
+      gap: 14px; margin-bottom: 16px; align-items: start;
+    }
+    .set-card {
+      background: #fff; border: 1px solid var(--rule);
+      border-radius: 8px; overflow: hidden; box-shadow: var(--shadow-sm);
+    }
+    .set-card-hd {
+      padding: 10px 16px; border-bottom: 1px solid var(--rule);
+      background: #fafafa;
+      font-size: 10px; font-weight: 700; text-transform: uppercase;
+      letter-spacing: 1.1px; color: var(--subtle);
+    }
+    .set-row {
+      display: flex; align-items: center; justify-content: space-between;
+      gap: 14px; padding: 10px 16px; border-bottom: 1px solid #f4f4f5;
+    }
+    .set-row:last-child { border-bottom: none; }
+    .set-txt { min-width: 0; }
+    .set-lbl { display: block; font-size: 12.5px; font-weight: 500; color: var(--dark); }
+    .set-hint { display: block; font-size: 10.5px; color: var(--subtle); margin-top: 1px; }
+    .set-hint.mod { color: var(--amber); font-weight: 500; }
+    .set-in { position: relative; width: 108px; flex-shrink: 0; }
+    .set-in input {
+      text-align: right; padding: 7px 27px 7px 10px;
+      font-family: var(--mono); font-weight: 500; background: #fff;
+    }
+    .set-in .suffix {
+      position: absolute; right: 10px; top: 50%; transform: translateY(-50%);
+      font-size: 12px; color: var(--subtle); font-family: var(--mono); pointer-events: none;
+    }
+    .settings-foot {
+      display: flex; align-items: center; justify-content: space-between;
+      gap: 12px; flex-wrap: wrap;
+    }
+    .settings-note { font-size: 11px; color: var(--subtle); display: flex; align-items: center; gap: 6px; }
+    .btn-reset {
+      font-family: inherit; font-size: 11.5px; font-weight: 500;
+      color: var(--gray); background: none;
+      border: 1px solid var(--rule); border-radius: 6px;
+      padding: 7px 13px; cursor: pointer;
+      transition: color 0.15s, border-color 0.15s, background 0.15s;
+    }
+    .btn-reset:hover { color: #b91c1c; border-color: #fca5a5; background: #fef2f2; }
+
+    /* ══════════════════════════════════════
        RESPONSIVE / MOBILE
     ══════════════════════════════════════ */
     @media (max-width: 720px) {
@@ -484,6 +568,12 @@
 
       /* Tooltips que no se salgan de pantalla */
       .info::after { width: min(230px, 74vw); }
+
+      /* Panel de ajustes */
+      .set-cols { grid-template-columns: 1fr; }
+      .settings-inner { padding: 14px 14px 16px; }
+      .settings-foot { flex-direction: column; align-items: stretch; }
+      .btn-reset { text-align: center; }
     }
 
     @media (max-width: 480px) {
@@ -557,14 +647,24 @@
     </div>
 
     <div class="block anim">
-      <div class="block-hd"><h2><span class="step-dot">2</span> Forma de cobro</h2></div>
+      <div class="block-hd">
+        <h2><span class="step-dot">2</span> Forma de cobro</h2>
+        <button class="gear-btn" id="gear-btn" onclick="toggleSettings()" title="Editar tasas y comisiones">
+          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+          Tasas
+          <span class="chip-mod" id="chip-mod" style="display:none">editado</span>
+        </button>
+      </div>
       <div class="block-body">
         <div class="options" id="opt-list">
           <label class="opt on" data-tipo="nacional">
             <input type="radio" name="tipo" value="nacional" checked onchange="selectOpt(this)">
+            <span class="opt-icon">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="1" y="4" width="22" height="16" rx="2"/><line x1="1" y1="10" x2="23" y2="10"/></svg>
+            </span>
             <span class="opt-mid">
               <span class="opt-name">Link de pago — Tarjeta nacional</span>
-              <span class="opt-sub">Comisión 4,5% + IVA 21%</span>
+              <span class="opt-sub" data-sub="nacional">Comisión 4,5% + IVA 21%</span>
             </span>
             <span class="opt-side">
               <span class="opt-price" data-price>—</span>
@@ -572,9 +672,12 @@
           </label>
           <label class="opt" data-tipo="internacional">
             <input type="radio" name="tipo" value="internacional" onchange="selectOpt(this)">
+            <span class="opt-icon">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
+            </span>
             <span class="opt-mid">
               <span class="opt-name">Link de pago — Tarjeta internacional</span>
-              <span class="opt-sub">Comisión 7,5% + IVA 21%</span>
+              <span class="opt-sub" data-sub="internacional">Comisión 7,5% + IVA 21%</span>
             </span>
             <span class="opt-side">
               <span class="opt-price" data-price>—</span>
@@ -582,14 +685,103 @@
           </label>
           <label class="opt" data-tipo="directa">
             <input type="radio" name="tipo" value="directa" onchange="selectOpt(this)">
+            <span class="opt-icon">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+            </span>
             <span class="opt-mid">
               <span class="opt-name">Tarjeta de crédito directa</span>
-              <span class="opt-sub">Comisión 1,8% (IVA incluido)</span>
+              <span class="opt-sub" data-sub="directa">Comisión 1,8% (IVA incluido)</span>
             </span>
             <span class="opt-side">
               <span class="opt-price" data-price>—</span>
             </span>
           </label>
+        </div>
+      </div>
+
+      <!-- Panel de ajustes: tasas y CFT editables -->
+      <div class="settings-panel" id="settings-panel">
+        <div class="settings-inner">
+          <div class="set-cols">
+            <div class="set-card">
+              <div class="set-card-hd">Comisiones por medio de pago</div>
+              <div class="set-row">
+                <div class="set-txt">
+                  <span class="set-lbl">Tarjeta nacional</span>
+                  <span class="set-hint" id="hint-cfg-nacional">Link de pago</span>
+                </div>
+                <div class="set-in"><input type="number" id="cfg-nacional" step="0.1" min="0" oninput="cfgChanged(this)"><span class="suffix">%</span></div>
+              </div>
+              <div class="set-row">
+                <div class="set-txt">
+                  <span class="set-lbl">Tarjeta internacional</span>
+                  <span class="set-hint" id="hint-cfg-internacional">Link de pago</span>
+                </div>
+                <div class="set-in"><input type="number" id="cfg-internacional" step="0.1" min="0" oninput="cfgChanged(this)"><span class="suffix">%</span></div>
+              </div>
+              <div class="set-row">
+                <div class="set-txt">
+                  <span class="set-lbl">Tarjeta directa</span>
+                  <span class="set-hint" id="hint-cfg-directa">Comisión con IVA incluido</span>
+                </div>
+                <div class="set-in"><input type="number" id="cfg-directa" step="0.1" min="0" oninput="cfgChanged(this)"><span class="suffix">%</span></div>
+              </div>
+              <div class="set-row">
+                <div class="set-txt">
+                  <span class="set-lbl">IVA</span>
+                  <span class="set-hint" id="hint-cfg-iva">Se aplica sobre la comisión</span>
+                </div>
+                <div class="set-in"><input type="number" id="cfg-iva" step="0.5" min="0" oninput="cfgChanged(this)"><span class="suffix">%</span></div>
+              </div>
+            </div>
+
+            <div class="set-card">
+              <div class="set-card-hd">CFT — recargo por financiación</div>
+              <div class="set-row">
+                <div class="set-txt">
+                  <span class="set-lbl">3 cuotas</span>
+                  <span class="set-hint" id="hint-cfg-cft-3"></span>
+                </div>
+                <div class="set-in"><input type="number" id="cfg-cft-3" step="0.01" min="0" oninput="cfgChanged(this)"><span class="suffix">%</span></div>
+              </div>
+              <div class="set-row">
+                <div class="set-txt">
+                  <span class="set-lbl">6 cuotas</span>
+                  <span class="set-hint" id="hint-cfg-cft-6"></span>
+                </div>
+                <div class="set-in"><input type="number" id="cfg-cft-6" step="0.01" min="0" oninput="cfgChanged(this)"><span class="suffix">%</span></div>
+              </div>
+              <div class="set-row">
+                <div class="set-txt">
+                  <span class="set-lbl">9 cuotas</span>
+                  <span class="set-hint" id="hint-cfg-cft-9"></span>
+                </div>
+                <div class="set-in"><input type="number" id="cfg-cft-9" step="0.01" min="0" oninput="cfgChanged(this)"><span class="suffix">%</span></div>
+              </div>
+              <div class="set-row">
+                <div class="set-txt">
+                  <span class="set-lbl">12 cuotas</span>
+                  <span class="set-hint" id="hint-cfg-cft-12"></span>
+                </div>
+                <div class="set-in"><input type="number" id="cfg-cft-12" step="0.01" min="0" oninput="cfgChanged(this)"><span class="suffix">%</span></div>
+              </div>
+              <div class="set-row">
+                <div class="set-txt">
+                  <span class="set-lbl">18 cuotas</span>
+                  <span class="set-hint" id="hint-cfg-cft-18"></span>
+                </div>
+                <div class="set-in"><input type="number" id="cfg-cft-18" step="0.01" min="0" oninput="cfgChanged(this)"><span class="suffix">%</span></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="settings-foot">
+            <span class="settings-note">
+              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg>
+              Los cambios se guardan en este navegador y se aplican al instante.
+            </span>
+            <button class="btn-reset" onclick="resetRates()">Restaurar valores originales</button>
+          </div>
         </div>
       </div>
     </div>
@@ -819,11 +1011,14 @@ function animateNumber(el, end, formatter = fmt) {
   const from = parseFloat(el.dataset.cur || 0);
   el.dataset.cur = end;
   if (REDUCE_MOTION) { el.textContent = formatter(end); return; }
+  // Matar el tween anterior del mismo elemento: al tipear rápido los valores
+  // se encadenan sin pelearse, y el número "corre" suavemente hasta el nuevo.
+  if (el._numTween) el._numTween.kill();
   const obj = { v: from };
-  gsap.to(obj, {
-    v: end, duration: 0.55, ease: 'power2.out',
+  el._numTween = gsap.to(obj, {
+    v: end, duration: 0.5, ease: 'power2.out',
     onUpdate() { el.textContent = formatter(obj.v); },
-    onComplete() { el.textContent = formatter(end); }
+    onComplete() { el.textContent = formatter(end); el._numTween = null; }
   });
 }
 
@@ -883,15 +1078,132 @@ function switchTab(tab, btn) {
 }
 
 // ════════════════════════════════════════ CALCULADORA ══
-const CFT = { 1:0, 3:0.0983, 6:0.1867, 9:0.4733, 12:0.6524, 18:1.0716 };
-const RATES = {
-  nacional:      { mult: u => u * 0.045 * 1.21 + u, lbl: 'Costo financiero (4,5% + IVA)' },
-  internacional: { mult: u => u * 0.075 * 1.21 + u, lbl: 'Costo financiero (7,5% + IVA)' },
-  directa:       { mult: u => u * 1.018,            lbl: 'Costo financiero (1,8%)' },
+// Tasas y CFT editables desde el panel "Tasas". Se guardan en este navegador
+// (localStorage) y se pueden restaurar a los valores del procedimiento Nave.
+const CFG_DEFAULT = {
+  nacional: 4.5, internacional: 7.5, directa: 1.8, iva: 21,
+  cft: { 3: 9.83, 6: 18.67, 9: 47.33, 12: 65.24, 18: 107.16 }
 };
-let resultShown = false;
+const CFT_PLAZOS = [3, 6, 9, 12, 18];
 
-function pcFor(tipo, usd, cot) { return RATES[tipo].mult(usd) * cot; }
+function loadCfg() {
+  try {
+    const raw = JSON.parse(localStorage.getItem('tw-cfg'));
+    if (!raw) return structuredClone(CFG_DEFAULT);
+    return { ...structuredClone(CFG_DEFAULT), ...raw, cft: { ...CFG_DEFAULT.cft, ...(raw.cft || {}) } };
+  } catch (e) { return structuredClone(CFG_DEFAULT); }
+}
+let CFG = loadCfg();
+function saveCfg() { localStorage.setItem('tw-cfg', JSON.stringify(CFG)); }
+const cfgModified = () => JSON.stringify(CFG) !== JSON.stringify(CFG_DEFAULT);
+const fmtPct = v => (+v).toLocaleString('es-AR', { maximumFractionDigits: 2 });
+
+function getCFT() {
+  const t = { 1: 0 };
+  for (const m of CFT_PLAZOS) t[m] = (CFG.cft[m] || 0) / 100;
+  return t;
+}
+function pcFor(tipo, usd, cot) {
+  if (tipo === 'directa') return usd * cot * (1 + CFG.directa / 100);
+  return (usd * (CFG[tipo] / 100) * (1 + CFG.iva / 100) + usd) * cot;
+}
+function rateLbl(tipo) {
+  return tipo === 'directa'
+    ? `Costo financiero (${fmtPct(CFG.directa)}%)`
+    : `Costo financiero (${fmtPct(CFG[tipo])}% + IVA)`;
+}
+function refreshRateLabels() {
+  document.querySelector('[data-sub="nacional"]').textContent      = `Comisión ${fmtPct(CFG.nacional)}% + IVA ${fmtPct(CFG.iva)}%`;
+  document.querySelector('[data-sub="internacional"]').textContent = `Comisión ${fmtPct(CFG.internacional)}% + IVA ${fmtPct(CFG.iva)}%`;
+  document.querySelector('[data-sub="directa"]').textContent       = `Comisión ${fmtPct(CFG.directa)}% (IVA incluido)`;
+  $('chip-mod').style.display = cfgModified() ? '' : 'none';
+}
+
+// Hint por campo: descripción normal, u "Original: X%" en ámbar si fue modificado
+const CFG_META = {
+  'cfg-nacional':      { val: () => CFG.nacional,      def: () => CFG_DEFAULT.nacional,      desc: 'Link de pago' },
+  'cfg-internacional': { val: () => CFG.internacional, def: () => CFG_DEFAULT.internacional, desc: 'Link de pago' },
+  'cfg-directa':       { val: () => CFG.directa,       def: () => CFG_DEFAULT.directa,       desc: 'Comisión con IVA incluido' },
+  'cfg-iva':           { val: () => CFG.iva,           def: () => CFG_DEFAULT.iva,           desc: 'Se aplica sobre la comisión' },
+};
+for (const m of CFT_PLAZOS) {
+  CFG_META['cfg-cft-' + m] = { val: () => CFG.cft[m], def: () => CFG_DEFAULT.cft[m], desc: '' };
+}
+function refreshCfgHints() {
+  for (const [id, meta] of Object.entries(CFG_META)) {
+    const hint = $('hint-' + id);
+    if (!hint) continue;
+    if (meta.val() !== meta.def()) {
+      hint.textContent = 'Original: ' + fmtPct(meta.def()) + '%';
+      hint.classList.add('mod');
+    } else {
+      hint.textContent = meta.desc;
+      hint.classList.remove('mod');
+    }
+  }
+}
+function fillCfgInputs() {
+  $('cfg-nacional').value      = CFG.nacional;
+  $('cfg-internacional').value = CFG.internacional;
+  $('cfg-directa').value       = CFG.directa;
+  $('cfg-iva').value           = CFG.iva;
+  for (const m of CFT_PLAZOS) $('cfg-cft-' + m).value = CFG.cft[m];
+}
+function cfgChanged(input) {
+  CFG.nacional      = parseFloat($('cfg-nacional').value)      || 0;
+  CFG.internacional = parseFloat($('cfg-internacional').value) || 0;
+  CFG.directa       = parseFloat($('cfg-directa').value)       || 0;
+  CFG.iva           = parseFloat($('cfg-iva').value)           || 0;
+  for (const m of CFT_PLAZOS) CFG.cft[m] = parseFloat($('cfg-cft-' + m).value) || 0;
+  saveCfg();
+  refreshRateLabels();
+  refreshCfgHints();
+  if (input) {
+    gsap.fromTo(input,
+      { boxShadow: '0 0 0 3px rgba(22,163,74,0.18)', borderColor: '#16a34a' },
+      { boxShadow: '0 0 0 0 rgba(22,163,74,0)', duration: 0.7, ease: 'power2.out', clearProps: 'boxShadow,borderColor' });
+  }
+  calcular();
+}
+function resetRates() {
+  CFG = structuredClone(CFG_DEFAULT);
+  localStorage.removeItem('tw-cfg');
+  fillCfgInputs();
+  refreshRateLabels();
+  refreshCfgHints();
+  gsap.fromTo('#settings-panel .set-in input',
+    { backgroundColor: 'rgba(22,163,74,0.10)' },
+    { backgroundColor: '#ffffff', duration: 0.7, stagger: 0.035, clearProps: 'backgroundColor' });
+  calcular();
+  toast('Tasas restauradas a los valores originales');
+}
+
+// Panel de ajustes: apertura/cierre coreografiado con timeline GSAP
+let settingsOpen = false;
+function toggleSettings() {
+  const panel = $('settings-panel');
+  const gear  = document.querySelector('#gear-btn svg');
+  const btn   = $('gear-btn');
+  settingsOpen = !settingsOpen;
+  if (settingsOpen) {
+    btn.classList.add('open');
+    panel.style.display = 'block';
+    const tl = gsap.timeline({ defaults: { ease: 'power3.out' } });
+    tl.fromTo(panel, { height: 0, autoAlpha: 0 }, { height: 'auto', autoAlpha: 1, duration: 0.45 })
+      .fromTo('#settings-panel .set-row',
+        { y: 8, autoAlpha: 0 },
+        { y: 0, autoAlpha: 1, stagger: 0.025, duration: 0.3, clearProps: 'all' }, '-=0.25')
+      .fromTo('#settings-panel .settings-foot', { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.3 }, '-=0.2');
+    gsap.to(gear, { rotation: 90, duration: 0.45, ease: 'back.out(2)' });
+  } else {
+    btn.classList.remove('open');
+    gsap.to(panel, { height: 0, autoAlpha: 0, duration: 0.3, ease: 'power2.in',
+      onComplete: () => { panel.style.display = 'none'; } });
+    gsap.to(gear, { rotation: 0, duration: 0.35, ease: 'power2.out' });
+  }
+}
+
+let resultShown = false;
 
 function selectOpt(radio) {
   document.querySelectorAll('.opt').forEach(el => el.classList.remove('on'));
@@ -907,24 +1219,31 @@ function calcular() {
   const rp = $('result-panel');
   const hint = $('hint');
 
-  // Comparativa de medios de pago + badge "mejor precio"
+  // Comparativa de medios de pago: los precios corren en tiempo real
   let cheapest = null, cheapestVal = Infinity;
   document.querySelectorAll('.opt').forEach(opt => {
     const t = opt.dataset.tipo;
     const priceEl = opt.querySelector('[data-price]');
-    opt.querySelector('.badge-best')?.remove();
     if (cot) {
       const v = pcFor(t, usd, cot);
-      priceEl.textContent = fmt(v);
+      animateNumber(priceEl, v);
       if (v < cheapestVal) { cheapestVal = v; cheapest = opt; }
     } else {
-      priceEl.textContent = '—';
+      if (priceEl._numTween) priceEl._numTween.kill();
+      priceEl.textContent = '—'; priceEl.dataset.cur = 0;
     }
   });
-  if (cheapest && cot) {
-    const b = document.createElement('span');
-    b.className = 'badge-best'; b.textContent = '✓ Más conveniente';
-    cheapest.appendChild(b);
+  // El badge solo se mueve cuando cambia la opción más conveniente (sin parpadeo)
+  const badgeOwner = document.querySelector('.badge-best')?.closest('.opt') || null;
+  const badgeTarget = cot ? cheapest : null;
+  if (badgeOwner !== badgeTarget) {
+    document.querySelectorAll('.badge-best').forEach(b => b.remove());
+    if (badgeTarget) {
+      const b = document.createElement('span');
+      b.className = 'badge-best'; b.textContent = '✓ Más conveniente';
+      badgeTarget.appendChild(b);
+      gsap.from(b, { scale: 0.6, autoAlpha: 0, duration: 0.3, ease: 'back.out(2)' });
+    }
   }
 
   if (!cot) {
@@ -943,32 +1262,44 @@ function calcular() {
   animateNumber($('res-base'), base);
   animateNumber($('res-costo'), costo);
   animateNumber($('res-pc'), pc);
-  $('res-costo-lbl').textContent = RATES[tipo].lbl;
+  $('res-costo-lbl').textContent = rateLbl(tipo);
 
-  // Barra de desglose
+  // Barra de desglose: ancho y porcentajes animados en tiempo real
   const basePct = base / pc * 100;
   const costPct = costo / pc * 100;
-  gsap.to('#bd-base', { width: basePct + '%', duration: 0.5, ease: 'power2.out' });
-  gsap.to('#bd-cost', { width: costPct + '%', duration: 0.5, ease: 'power2.out' });
-  $('bd-base-pct').textContent = basePct.toFixed(1) + '%';
-  $('bd-cost-pct').textContent = '+' + costPct.toFixed(1) + '%';
+  gsap.to('#bd-base', { width: basePct + '%', duration: 0.5, ease: 'power2.out', overwrite: 'auto' });
+  gsap.to('#bd-cost', { width: costPct + '%', duration: 0.5, ease: 'power2.out', overwrite: 'auto' });
+  animateNumber($('bd-base-pct'), basePct, v => v.toFixed(1) + '%');
+  animateNumber($('bd-cost-pct'), costPct, v => '+' + v.toFixed(1) + '%');
 
-  // Plazos
+  // Plazos — se actualizan en el lugar: los números corren, sin reconstruir el DOM
+  const CFT = getCFT();
   const grid = $('plazos');
-  grid.innerHTML = '';
-  for (const [m, cft] of Object.entries(CFT)) {
-    const pf = pc * (1 + cft);
-    const cuota = m == 1 ? null : pf / +m;
-    const d = document.createElement('div');
-    d.className = 'plazo' + (m == 1 ? ' best' : '');
-    d.innerHTML = `
-      <div class="plazo-mes">${m == 1 ? 'Contado' : m + ' cuotas'}</div>
-      <div class="plazo-tot">${fmt(pf)}</div>
-      ${cuota ? `<div class="plazo-cuota">${+m}× ${fmt(cuota)}</div>` : '<div class="plazo-cuota" style="color:#2a2a2a">pago único</div>'}
-      ${cft > 0 ? `<div class="plazo-rec">+${(cft*100).toFixed(0)}% rec.</div>` : '<div class="plazo-rec" style="color:#15803d">sin recargo</div>'}
-    `;
-    grid.appendChild(d);
+  const entries = Object.entries(CFT);
+  if (grid.children.length !== entries.length) {
+    grid.innerHTML = '';
+    for (const [m] of entries) {
+      const d = document.createElement('div');
+      d.className = 'plazo' + (m == 1 ? ' best' : '');
+      d.innerHTML = `
+        <div class="plazo-mes">${m == 1 ? 'Contado' : m + ' cuotas'}</div>
+        <div class="plazo-tot"></div>
+        <div class="plazo-cuota"></div>
+        <div class="plazo-rec"></div>`;
+      grid.appendChild(d);
+    }
   }
+  entries.forEach(([m, cft], i) => {
+    const card = grid.children[i];
+    const pf = pc * (1 + cft);
+    animateNumber(card.querySelector('.plazo-tot'), pf);
+    const cuotaEl = card.querySelector('.plazo-cuota');
+    if (m == 1) { cuotaEl.textContent = 'pago único'; cuotaEl.style.color = '#2a2a2a'; }
+    else { cuotaEl.style.color = ''; animateNumber(cuotaEl, pf / +m, v => +m + '× ' + fmt(v)); }
+    const recEl = card.querySelector('.plazo-rec');
+    if (cft > 0) { recEl.textContent = '+' + fmtPct(cft * 100) + '% rec.'; recEl.style.color = ''; }
+    else { recEl.textContent = 'sin recargo'; recEl.style.color = '#15803d'; }
+  });
 
   // Resumen en lenguaje natural
   const cuota12 = pc * (1 + CFT[12]) / 12;
@@ -976,7 +1307,7 @@ function calcular() {
   $('summary').innerHTML =
     `Cobrás <b class="num">${fmt(pc)}</b> al contado. Si el cliente paga en <b>12 cuotas</b>, abona ` +
     `<b class="num">${fmt(final12)}</b> en total (<span class="num">12× ${fmt(cuota12)}</span>), ` +
-    `con un recargo de <span class="num">+${(CFT[12]*100).toFixed(0)}%</span> que aplica la tarjeta.`;
+    `con un recargo de <span class="num">+${fmtPct(CFT[12] * 100)}%</span> que aplica la tarjeta.`;
 
   if (!resultShown) {
     rp.style.visibility = 'visible';
@@ -985,10 +1316,11 @@ function calcular() {
     gsap.from('.plazo', { y: 12, autoAlpha: 0, stagger: 0.045, duration: 0.32, delay: 0.25, ease: 'back.out(1.4)' });
     gsap.from('#summary', { autoAlpha: 0, y: 8, duration: 0.4, delay: 0.5 });
     resultShown = true;
-  } else {
-    gsap.from('.plazo', { scale: 0.95, autoAlpha: 0, stagger: 0.03, duration: 0.22, ease: 'back.out(1.5)' });
   }
 }
+fillCfgInputs();
+refreshRateLabels();
+refreshCfgHints();
 calcular();
 
 function copiarResultado() {
@@ -996,6 +1328,7 @@ function copiarResultado() {
   const cot = parseFloat($('cotizacion').value) || 0;
   const tipo = document.querySelector('input[name="tipo"]:checked');
   if (!cot) return;
+  const CFT = getCFT();
   const pc = pcFor(tipo.value, usd, cot);
   const nombre = tipo.closest('.opt').querySelector('.opt-name').textContent;
   const cuota12 = pc * (1 + CFT[12]) / 12;
