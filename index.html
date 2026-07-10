@@ -281,7 +281,7 @@
       display: flex; background: #161616; border: 1px solid #1f1f1f;
     }
     .bd-base { background: linear-gradient(90deg, #3f3f46, #52525b); }
-    .bd-cost { background: linear-gradient(90deg, var(--green-d), var(--green-l)); }
+    .bd-cost { background: linear-gradient(90deg, #a16207, #d9a13c); }
     .breakdown-legend { display: flex; gap: 18px; margin-top: 9px; }
     .bd-leg { display: flex; align-items: center; gap: 6px; font-size: 11px; color: #777; }
     .bd-leg i { width: 9px; height: 9px; border-radius: 2px; display: inline-block; }
@@ -432,6 +432,147 @@
     #toast .dot { width: 7px; height: 7px; border-radius: 50%; background: var(--green-l); }
 
     /* ══════════════════════════════════════
+       PAGO PARCIAL (switch + campos)
+    ══════════════════════════════════════ */
+    .paymix { margin-top: 16px; border-top: 1px dashed var(--rule); padding-top: 15px; }
+    .switch-row { display: flex; align-items: flex-start; gap: 12px; cursor: pointer; }
+    .sw { position: relative; width: 36px; height: 20px; flex-shrink: 0; margin-top: 1px; }
+    .sw input { opacity: 0; width: 0; height: 0; position: absolute; }
+    .sw-slider {
+      position: absolute; inset: 0; background: #d8d8dc;
+      border-radius: 20px; transition: background 0.2s;
+    }
+    .sw-slider::before {
+      content: ''; position: absolute; width: 16px; height: 16px; border-radius: 50%;
+      background: #fff; top: 2px; left: 2px;
+      transition: transform 0.22s cubic-bezier(0.34, 1.56, 0.64, 1);
+      box-shadow: 0 1px 3px rgba(0,0,0,0.25);
+    }
+    .sw input:checked + .sw-slider { background: var(--green); }
+    .sw input:checked + .sw-slider::before { transform: translateX(16px); }
+    .sw-txt b { font-size: 13px; font-weight: 600; display: block; }
+    .sw-txt small { font-size: 11.5px; color: var(--subtle); line-height: 1.45; display: block; margin-top: 1px; }
+    .mix-fields { display: none; overflow: hidden; }
+    .mix-fields-inner { display: flex; gap: 12px; flex-wrap: wrap; padding-top: 14px; }
+    .opt.disabled { opacity: 0.4; pointer-events: none; }
+
+    .result-val.ef { color: var(--green-l); }
+    .pc-note {
+      text-align: right; font-size: 11.5px; color: #7a7a7a;
+      margin-top: 4px; font-family: var(--mono);
+    }
+    .pc-note b { color: #d4d4d4; font-weight: 600; }
+
+    .bd-ef { background: linear-gradient(90deg, var(--green-d), var(--green-l)); }
+
+    .cmp-insight {
+      margin: 10px 5px 4px; padding: 12px 15px;
+      background: #0f0f0f; border: 1px solid #1c1c1c; border-left: 2px solid var(--green);
+      border-radius: 8px; font-size: 12px; line-height: 1.6; color: #9a9a9a;
+    }
+    .cmp-insight b { color: #e4e4e7; font-weight: 600; }
+    .cmp-insight .num { color: var(--green-l); font-weight: 600; }
+    .cmp-row.ref { cursor: default; }
+    .cmp-row.ref:hover { background: transparent; }
+
+    /* ══════════════════════════════════════
+       NOTA CONTADO (pago físico)
+    ══════════════════════════════════════ */
+    .cash-note {
+      display: flex; align-items: center; gap: 10px;
+      padding: 13px 16px; border-radius: 8px;
+      border: 1px dashed rgba(34,197,94,0.35);
+      background: rgba(22,163,74,0.07);
+      color: #86efac; font-size: 12.5px; line-height: 1.5;
+    }
+    .cash-note b { color: #bbf7d0; font-weight: 600; }
+    .cash-note svg { flex-shrink: 0; color: var(--green-l); }
+
+    /* ══════════════════════════════════════
+       COMPARATIVA DE MEDIOS (gráfico)
+    ══════════════════════════════════════ */
+    .cmp-hint { margin-left: auto; font-size: 10px; color: #4a4a4a; letter-spacing: 0.4px; }
+    .compare-body { padding: 14px 14px 16px; }
+    #cmp-rows { display: flex; flex-direction: column; gap: 4px; }
+    .cmp-row {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      grid-template-rows: auto auto;
+      column-gap: 16px; row-gap: 7px;
+      padding: 11px 13px; border-radius: 8px;
+      border: 1px solid transparent;
+      cursor: pointer;
+      transition: background 0.15s, border-color 0.15s;
+    }
+    .cmp-row:hover { background: #111; }
+    .cmp-row.on { border-color: rgba(34,197,94,0.35); background: rgba(22,163,74,0.06); }
+    .cmp-info { display: flex; align-items: center; gap: 9px; min-width: 0; }
+    .cmp-nm { min-width: 0; }
+    .cmp-name {
+      display: block; font-size: 12.5px; font-weight: 500; color: #c8c8cc;
+      white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    }
+    .cmp-row.on .cmp-name { color: #fff; }
+    .cmp-sub { display: block; font-size: 10.5px; color: #5a5a5a; margin-top: 1px; font-family: var(--mono); }
+    .cmp-tag {
+      font-size: 8.5px; font-weight: 700; letter-spacing: 0.8px;
+      padding: 2px 8px; border-radius: 20px; text-transform: uppercase; flex-shrink: 0;
+    }
+    .cmp-tag.fisico { background: rgba(34,197,94,0.14); color: var(--green-l); }
+    .cmp-tag.card { background: #1a1a1a; color: #8a8a8a; border: 1px solid #262626; }
+    .cmp-val {
+      font-size: 13.5px; font-weight: 600; color: #e4e4e7;
+      font-family: var(--mono); text-align: right; white-space: nowrap; align-self: center;
+    }
+    .cmp-bar {
+      align-self: center; height: 10px;
+      background: #131313; border: 1px solid #1e1e1e; border-radius: 5px; overflow: hidden;
+    }
+    .cmp-fill { height: 100%; width: 0%; border-radius: 4px; }
+    .cmp-fill.fisico {
+      background: linear-gradient(90deg, var(--green-d), var(--green-l));
+      box-shadow: 0 0 14px rgba(34,197,94,0.25);
+    }
+    .cmp-fill.card { background: linear-gradient(90deg, #35353a, #55555c); }
+    .cmp-delta {
+      font-size: 10.5px; font-family: var(--mono); text-align: right;
+      color: #666; white-space: nowrap; align-self: center;
+    }
+    .cmp-delta.best { color: var(--green-l); font-weight: 600; }
+    .cmp-delta.worse { color: #d9a13c; }
+
+    /* ══════════════════════════════════════
+       COTIZACIÓN AUTOMÁTICA — ESTADO
+    ══════════════════════════════════════ */
+    .cotiz-status {
+      display: flex; align-items: center; gap: 6px;
+      font-size: 11px; color: var(--subtle); margin-top: 7px;
+      min-height: 16px; flex-wrap: wrap;
+    }
+    .cotiz-status .cz-dot {
+      width: 6px; height: 6px; border-radius: 50%; flex-shrink: 0;
+      background: var(--green-l);
+      animation: pulse 2.4s ease-out infinite;
+    }
+    .cotiz-status.manual .cz-dot { background: var(--amber); animation: none; }
+    .cotiz-status.error .cz-dot { background: #ef4444; animation: none; }
+    .cotiz-status b { color: var(--gray); font-weight: 600; }
+    .cz-btn {
+      font-family: inherit; font-size: 11px; font-weight: 500;
+      color: var(--green-d); background: none; border: none;
+      padding: 0 2px; cursor: pointer; text-decoration: underline;
+      text-underline-offset: 2px;
+    }
+    .cz-btn:hover { color: var(--green); }
+    .cz-refresh {
+      background: none; border: none; cursor: pointer; padding: 2px;
+      color: var(--subtle); display: inline-flex; border-radius: 4px;
+      transition: color 0.15s;
+    }
+    .cz-refresh:hover { color: var(--green); }
+    .cz-refresh.spinning svg { animation: spin 0.8s linear infinite; }
+
+    /* ══════════════════════════════════════
        OPCIONES — ÍCONOS Y MICRO-INTERACCIONES
     ══════════════════════════════════════ */
     .opt {
@@ -569,6 +710,12 @@
       /* Tooltips que no se salgan de pantalla */
       .info::after { width: min(230px, 74vw); }
 
+      /* Comparativa de medios */
+      .cmp-hint { display: none; }
+      .cmp-name { white-space: normal; }
+      .compare-body { padding: 10px 10px 14px; }
+      .cmp-row { column-gap: 10px; padding: 10px 10px; }
+
       /* Panel de ajustes */
       .set-cols { grid-template-columns: 1fr; }
       .settings-inner { padding: 14px 14px 16px; }
@@ -635,12 +782,13 @@
           </div>
           <div class="field">
             <label>Cotización del dólar
-              <i class="info" data-tip="Dólar BNA billete VENTA del último día hábil. Es la referencia oficial que usamos para pasar de USD a pesos."></i>
+              <i class="info" data-tip="Dólar oficial billete VENTA (referencia BNA). Se obtiene automáticamente y se actualiza sola; si la editás a mano, pasa a modo manual."></i>
             </label>
             <div class="input-prefix">
               <span>$</span>
-              <input type="number" class="num" id="cotizacion" placeholder="1420" oninput="calcular()">
+              <input type="number" class="num" id="cotizacion" placeholder="…" oninput="cotizEdited()">
             </div>
+            <div class="cotiz-status" id="cotiz-status"></div>
           </div>
         </div>
       </div>
@@ -696,6 +844,35 @@
               <span class="opt-price" data-price>—</span>
             </span>
           </label>
+        </div>
+
+        <!-- Pago parcial: parte en efectivo + saldo con el medio elegido -->
+        <div class="paymix">
+          <label class="switch-row">
+            <span class="sw"><input type="checkbox" id="mix-on" onchange="toggleMix()"><span class="sw-slider"></span></span>
+            <span class="sw-txt">
+              <b>Pago parcial</b>
+              <small>El cliente entrega una parte en efectivo y el saldo se cobra con el medio elegido arriba.</small>
+            </span>
+          </label>
+          <div class="mix-fields" id="mix-fields">
+            <div class="mix-fields-inner">
+              <div class="field" style="max-width:220px">
+                <label>Efectivo recibido</label>
+                <div class="input-prefix wide" id="mix-prefix">
+                  <span id="mix-cur-symbol">US$</span>
+                  <input type="number" class="num" id="mix-monto" placeholder="0" min="0" oninput="calcular()">
+                </div>
+              </div>
+              <div class="field" style="max-width:140px">
+                <label>Moneda</label>
+                <select id="mix-moneda" onchange="mixMonedaChanged()">
+                  <option value="usd">Dólares</option>
+                  <option value="ars">Pesos</option>
+                </select>
+              </div>
+            </div>
+          </div>
         </div>
       </div>
 
@@ -803,6 +980,14 @@
             </span>
             <span class="result-val num" id="res-base">—</span>
           </div>
+          <div class="result-row" id="row-efectivo" style="display:none">
+            <span class="result-lbl">Efectivo recibido <span class="num" id="row-ef-sub" style="color:#4a4a4a"></span></span>
+            <span class="result-val num ef" id="res-efectivo">—</span>
+          </div>
+          <div class="result-row" id="row-saldo" style="display:none">
+            <span class="result-lbl">Saldo a cobrar con tarjeta</span>
+            <span class="result-val num" id="res-saldo">—</span>
+          </div>
           <div class="result-row">
             <span class="result-lbl"><span id="res-costo-lbl">Costo financiero</span>
               <i class="info" data-tip="Lo que cobra la plataforma de pago por procesar la transacción. Lo trasladamos al precio para no perder margen."></i>
@@ -810,37 +995,60 @@
             <span class="result-val num" id="res-costo">—</span>
           </div>
           <div class="result-row final">
-            <span class="result-lbl">Precio a Cobrar</span>
+            <span class="result-lbl" id="res-pc-lbl">Precio a Cobrar</span>
             <span class="result-val pc num" id="res-pc">—</span>
           </div>
+          <div class="pc-note" id="pc-note" style="display:none"></div>
         </div>
 
-        <!-- Desglose visual -->
+        <!-- Desglose visual: de qué se compone lo que paga el cliente -->
         <div class="breakdown">
           <div class="breakdown-bar">
+            <div class="bd-ef" id="bd-ef" style="width:0%"></div>
             <div class="bd-base" id="bd-base" style="width:92%"></div>
             <div class="bd-cost" id="bd-cost" style="width:8%"></div>
           </div>
           <div class="breakdown-legend">
-            <span class="bd-leg"><i class="bd-base" style="background:#52525b"></i> Precio base <span class="num" id="bd-base-pct">—</span></span>
-            <span class="bd-leg"><i class="bd-cost" style="background:var(--green-l)"></i> Costo de cobro <span class="num" id="bd-cost-pct">—</span></span>
+            <span class="bd-leg" id="leg-ef" style="display:none"><i style="background:var(--green-l)"></i> Efectivo <span class="num" id="bd-ef-pct">—</span></span>
+            <span class="bd-leg"><i style="background:#52525b"></i> <span id="leg-base-txt">Precio base</span> <span class="num" id="bd-base-pct">—</span></span>
+            <span class="bd-leg"><i style="background:#d9a13c"></i> Costo de cobro <span class="num" id="bd-cost-pct">—</span></span>
           </div>
         </div>
 
-        <div class="plazos-label">
-          Precio final según plazo
-          <i class="info" data-tip="Si el cliente paga en cuotas, la tarjeta agrega un costo financiero (CFT). Estos son los precios finales reales que ve el cliente."></i>
+        <div id="fin-wrap">
+          <div class="plazos-label">
+            <span id="plazos-lbl-txt">Precio final según plazo</span>
+            <i class="info" data-tip="Si el cliente paga en cuotas, la tarjeta agrega un costo financiero (CFT). Estos son los precios finales reales que ve el cliente."></i>
+          </div>
+          <div class="plazos" id="plazos"></div>
         </div>
-        <div class="plazos" id="plazos"></div>
+
+        <div class="cash-note" id="cash-note" style="display:none">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
+          <span>Pago único al contado — <b>sin financiación ni recargos</b>. Es el medio más conveniente.</span>
+        </div>
 
         <div class="summary" id="summary"></div>
       </div>
     </div>
 
+    <!-- ══ COMPARATIVA DE MEDIOS ══ -->
+    <div class="result-panel compare-panel" id="compare-panel" style="opacity:0; visibility:hidden;">
+      <div class="result-panel-hd">
+        <span class="dot"></span>
+        <span>Análisis del cobro</span>
+        <span class="cmp-hint">Tocá una fila para elegir el medio</span>
+      </div>
+      <div class="compare-body" id="compare-body">
+        <div id="cmp-rows"></div>
+        <div class="cmp-insight" id="cmp-insight"></div>
+      </div>
+    </div>
+
     <div class="hint anim" id="hint">
       <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#b45309" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
-      <span>Ingresá la cotización del dólar <b>BNA — billete venta</b> (del día hábil anterior) para calcular.
-      Consultala en <a href="https://www.bna.com.ar/Personas" target="_blank">bna.com.ar/Personas →</a></span>
+      <span>La cotización del dólar <b>oficial — billete venta</b> se carga automáticamente.
+      Si no aparece, ingresala a mano; podés verificarla en <a href="https://www.bna.com.ar/Personas" target="_blank">bna.com.ar/Personas →</a></span>
     </div>
 
   </div>
@@ -1066,12 +1274,13 @@ function switchTab(tab, btn) {
       if (isCalc && resultShown) inEls = inEls.filter(el => !el.classList.contains('hint'));
       gsap.set(inEls, { y: 14, autoAlpha: 0 });
       gsap.to(inEls, { y: 0, autoAlpha: 1, stagger: 0.06, duration: 0.4, onComplete() { tabBusy = false; } });
-      // El panel de resultado persiste: si fue calculado, vuelve a entrar
-      const rp = next.querySelector('#result-panel');
-      if (rp && isCalc && resultShown) {
-        rp.style.visibility = 'visible';
-        gsap.set(rp, { y: 14, autoAlpha: 0 });
-        gsap.to(rp, { y: 0, autoAlpha: 1, duration: 0.4, delay: 0.1 });
+      // Los paneles de resultado persisten: si fue calculado, vuelven a entrar
+      if (isCalc && resultShown) {
+        next.querySelectorAll('.result-panel').forEach((panel, i) => {
+          panel.style.visibility = 'visible';
+          gsap.set(panel, { y: 14, autoAlpha: 0 });
+          gsap.to(panel, { y: 0, autoAlpha: 1, duration: 0.4, delay: 0.1 + i * 0.08 });
+        });
       }
     }
   });
@@ -1219,13 +1428,26 @@ function calcular() {
   const rp = $('result-panel');
   const hint = $('hint');
 
-  // Comparativa de medios de pago: los precios corren en tiempo real
+  // Pago parcial: cuánto entrega el cliente en efectivo (se descuenta del saldo)
+  const mixOn = $('mix-on').checked;
+  let efUsd = 0, efArs = 0;
+  if (mixOn && cot) {
+    const monto = parseFloat($('mix-monto').value) || 0;
+    efUsd = $('mix-moneda').value === 'usd' ? Math.min(monto, usd) : Math.min(monto / cot, usd);
+    efArs = efUsd * cot;
+  }
+  const saldoUsd = usd - efUsd;
+
+  // Precios por medio: en pago parcial, cada medio se aplica solo sobre el saldo
+  const totalFor = t => mixOn ? efArs + pcFor(t, saldoUsd, cot) : pcFor(t, usd, cot);
+
+  // Opciones: precios en tiempo real
   let cheapest = null, cheapestVal = Infinity;
   document.querySelectorAll('.opt').forEach(opt => {
     const t = opt.dataset.tipo;
     const priceEl = opt.querySelector('[data-price]');
     if (cot) {
-      const v = pcFor(t, usd, cot);
+      const v = totalFor(t);
       animateNumber(priceEl, v);
       if (v < cheapestVal) { cheapestVal = v; cheapest = opt; }
     } else {
@@ -1246,9 +1468,12 @@ function calcular() {
     }
   }
 
+  const cmp = $('compare-panel');
+
   if (!cot) {
     if (resultShown) {
-      gsap.to(rp, { autoAlpha: 0, y: -8, duration: 0.22, onComplete: () => { rp.style.visibility = 'hidden'; } });
+      gsap.to([rp, cmp], { autoAlpha: 0, y: -8, duration: 0.22,
+        onComplete: () => { rp.style.visibility = 'hidden'; cmp.style.visibility = 'hidden'; } });
       gsap.to(hint, { autoAlpha: 1, duration: 0.25 });
       resultShown = false;
     }
@@ -1256,72 +1481,348 @@ function calcular() {
   }
 
   const base = usd * cot;
-  const pc = pcFor(tipo, usd, cot);
-  const costo = pc - base;
+  const saldoBase = saldoUsd * cot;
+  const pcCard = pcFor(tipo, saldoUsd, cot);   // en pago total, saldoUsd = usd
+  const costo = pcCard - saldoBase;
+  const totalOp = efArs + pcCard;
+  const sinSaldo = mixOn && saldoUsd <= 0.0001;
 
   animateNumber($('res-base'), base);
-  animateNumber($('res-costo'), costo);
-  animateNumber($('res-pc'), pc);
-  $('res-costo-lbl').textContent = rateLbl(tipo);
 
-  // Barra de desglose: ancho y porcentajes animados en tiempo real
-  const basePct = base / pc * 100;
-  const costPct = costo / pc * 100;
+  // Filas de pago parcial
+  $('row-efectivo').style.display = mixOn ? '' : 'none';
+  $('row-saldo').style.display = mixOn ? '' : 'none';
+  if (mixOn) {
+    $('row-ef-sub').textContent = $('mix-moneda').value === 'usd'
+      ? `(US$ ${Math.round(efUsd).toLocaleString('es-AR')})` : '';
+    animateNumber($('res-efectivo'), efArs, v => '− ' + fmt(v));
+    animateNumber($('res-saldo'), saldoBase);
+  }
+
+  if (sinSaldo) {
+    $('res-costo-lbl').textContent = 'Costo financiero — sin recargo';
+    animateNumber($('res-costo'), 0);
+  } else {
+    $('res-costo-lbl').textContent = rateLbl(tipo) + (mixOn ? ' sobre el saldo' : '');
+    animateNumber($('res-costo'), costo);
+  }
+
+  const pcNote = $('pc-note');
+  if (mixOn) {
+    $('res-pc-lbl').textContent = 'A cobrar con tarjeta';
+    animateNumber($('res-pc'), pcCard);
+    pcNote.style.display = '';
+    pcNote.innerHTML = `Total de la operación: <b>${fmt(totalOp)}</b> (efectivo + tarjeta)`;
+  } else {
+    $('res-pc-lbl').textContent = 'Precio a Cobrar';
+    animateNumber($('res-pc'), pcCard);
+    pcNote.style.display = 'none';
+  }
+
+  // Barra de desglose: composición real de lo que paga el cliente
+  const efPct   = totalOp ? efArs / totalOp * 100 : 0;
+  const basePct = totalOp ? saldoBase / totalOp * 100 : 0;
+  const costPct = totalOp ? costo / totalOp * 100 : 0;
+  gsap.to('#bd-ef',   { width: efPct + '%',   duration: 0.5, ease: 'power2.out', overwrite: 'auto' });
   gsap.to('#bd-base', { width: basePct + '%', duration: 0.5, ease: 'power2.out', overwrite: 'auto' });
   gsap.to('#bd-cost', { width: costPct + '%', duration: 0.5, ease: 'power2.out', overwrite: 'auto' });
+  $('leg-ef').style.display = mixOn && efArs > 0 ? '' : 'none';
+  animateNumber($('bd-ef-pct'), efPct, v => v.toFixed(1) + '%');
+  $('leg-base-txt').textContent = mixOn ? 'Saldo (precio base)' : 'Precio base';
   animateNumber($('bd-base-pct'), basePct, v => v.toFixed(1) + '%');
   animateNumber($('bd-cost-pct'), costPct, v => '+' + v.toFixed(1) + '%');
 
-  // Plazos — se actualizan en el lugar: los números corren, sin reconstruir el DOM
-  const CFT = getCFT();
-  const grid = $('plazos');
-  const entries = Object.entries(CFT);
-  if (grid.children.length !== entries.length) {
-    grid.innerHTML = '';
-    for (const [m] of entries) {
-      const d = document.createElement('div');
-      d.className = 'plazo' + (m == 1 ? ' best' : '');
-      d.innerHTML = `
-        <div class="plazo-mes">${m == 1 ? 'Contado' : m + ' cuotas'}</div>
-        <div class="plazo-tot"></div>
-        <div class="plazo-cuota"></div>
-        <div class="plazo-rec"></div>`;
-      grid.appendChild(d);
-    }
+  // Sin financiación (el efectivo cubre todo el precio) → nota de contado
+  const finWrap = $('fin-wrap'), cashNote = $('cash-note');
+  const sinCuotas = sinSaldo;
+  if (sinCuotas && finWrap.style.display !== 'none') {
+    finWrap.style.display = 'none';
+    cashNote.style.display = 'flex';
+    gsap.from(cashNote, { autoAlpha: 0, y: 6, duration: 0.3, ease: 'power2.out' });
+  } else if (!sinCuotas && finWrap.style.display === 'none') {
+    finWrap.style.display = '';
+    cashNote.style.display = 'none';
+    gsap.from(finWrap, { autoAlpha: 0, y: 6, duration: 0.3, ease: 'power2.out' });
   }
-  entries.forEach(([m, cft], i) => {
-    const card = grid.children[i];
-    const pf = pc * (1 + cft);
-    animateNumber(card.querySelector('.plazo-tot'), pf);
-    const cuotaEl = card.querySelector('.plazo-cuota');
-    if (m == 1) { cuotaEl.textContent = 'pago único'; cuotaEl.style.color = '#2a2a2a'; }
-    else { cuotaEl.style.color = ''; animateNumber(cuotaEl, pf / +m, v => +m + '× ' + fmt(v)); }
-    const recEl = card.querySelector('.plazo-rec');
-    if (cft > 0) { recEl.textContent = '+' + fmtPct(cft * 100) + '% rec.'; recEl.style.color = ''; }
-    else { recEl.textContent = 'sin recargo'; recEl.style.color = '#15803d'; }
-  });
+
+  // Plazos — sobre lo que va con tarjeta; se actualizan en el lugar
+  const CFT = getCFT();
+  $('plazos-lbl-txt').textContent = mixOn ? 'Saldo con tarjeta según plazo' : 'Precio final según plazo';
+  if (!sinCuotas) {
+    const grid = $('plazos');
+    const entries = Object.entries(CFT);
+    if (grid.children.length !== entries.length) {
+      grid.innerHTML = '';
+      for (const [m] of entries) {
+        const d = document.createElement('div');
+        d.className = 'plazo' + (m == 1 ? ' best' : '');
+        d.innerHTML = `
+          <div class="plazo-mes">${m == 1 ? 'Contado' : m + ' cuotas'}</div>
+          <div class="plazo-tot"></div>
+          <div class="plazo-cuota"></div>
+          <div class="plazo-rec"></div>`;
+        grid.appendChild(d);
+      }
+    }
+    entries.forEach(([m, cft], i) => {
+      const card = grid.children[i];
+      const pf = pcCard * (1 + cft);
+      animateNumber(card.querySelector('.plazo-tot'), pf);
+      const cuotaEl = card.querySelector('.plazo-cuota');
+      if (m == 1) { cuotaEl.textContent = 'pago único'; cuotaEl.style.color = '#2a2a2a'; }
+      else { cuotaEl.style.color = ''; animateNumber(cuotaEl, pf / +m, v => +m + '× ' + fmt(v)); }
+      const recEl = card.querySelector('.plazo-rec');
+      if (cft > 0) { recEl.textContent = '+' + fmtPct(cft * 100) + '% rec.'; recEl.style.color = ''; }
+      else { recEl.textContent = 'sin recargo'; recEl.style.color = '#15803d'; }
+    });
+  }
 
   // Resumen en lenguaje natural
-  const cuota12 = pc * (1 + CFT[12]) / 12;
-  const final12 = pc * (1 + CFT[12]);
-  $('summary').innerHTML =
-    `Cobrás <b class="num">${fmt(pc)}</b> al contado. Si el cliente paga en <b>12 cuotas</b>, abona ` +
-    `<b class="num">${fmt(final12)}</b> en total (<span class="num">12× ${fmt(cuota12)}</span>), ` +
-    `con un recargo de <span class="num">+${fmtPct(CFT[12] * 100)}%</span> que aplica la tarjeta.`;
+  if (mixOn) {
+    if (sinSaldo) {
+      $('summary').innerHTML =
+        `El efectivo entregado (<b class="num">${fmt(efArs)}</b>) cubre el precio total. ` +
+        `No queda saldo para cobrar con tarjeta.`;
+    } else {
+      const cuota12 = pcCard * (1 + CFT[12]) / 12;
+      $('summary').innerHTML =
+        `Recibís <b class="num">${fmt(efArs)}</b> en efectivo y cobrás el saldo de <b class="num">${fmt(pcCard)}</b> ` +
+        `con ${nombreTipo(tipo)} (o <span class="num">12× ${fmt(cuota12)}</span>). ` +
+        `Total de la operación: <b class="num">${fmt(totalOp)}</b>.`;
+    }
+  } else {
+    const cuota12 = pcCard * (1 + CFT[12]) / 12;
+    const final12 = pcCard * (1 + CFT[12]);
+    $('summary').innerHTML =
+      `Cobrás <b class="num">${fmt(pcCard)}</b> al contado. Si el cliente paga en <b>12 cuotas</b>, abona ` +
+      `<b class="num">${fmt(final12)}</b> en total (<span class="num">12× ${fmt(cuota12)}</span>), ` +
+      `con un recargo de <span class="num">+${fmtPct(CFT[12] * 100)}%</span> que aplica la tarjeta.`;
+  }
+
+  // Análisis del cobro (gráfico + insight)
+  renderCompare(usd, cot, mixOn, efUsd, efArs, tipo, { base, costo, pcCard, saldoUsd, sinSaldo });
 
   if (!resultShown) {
     rp.style.visibility = 'visible';
+    cmp.style.visibility = 'visible';
     gsap.to(hint, { autoAlpha: 0, duration: 0.18 });
     gsap.fromTo(rp, { y: 14, autoAlpha: 0 }, { y: 0, autoAlpha: 1, duration: 0.4, delay: 0.05 });
-    gsap.from('.plazo', { y: 12, autoAlpha: 0, stagger: 0.045, duration: 0.32, delay: 0.25, ease: 'back.out(1.4)' });
+    gsap.fromTo(cmp, { y: 14, autoAlpha: 0 }, { y: 0, autoAlpha: 1, duration: 0.4, delay: 0.18 });
+    if (!sinCuotas) gsap.from('.plazo', { y: 12, autoAlpha: 0, stagger: 0.045, duration: 0.32, delay: 0.25, ease: 'back.out(1.4)' });
+    gsap.from('.cmp-row', { y: 10, autoAlpha: 0, stagger: 0.05, duration: 0.3, delay: 0.4, ease: 'power2.out' });
     gsap.from('#summary', { autoAlpha: 0, y: 8, duration: 0.4, delay: 0.5 });
     resultShown = true;
   }
+}
+
+const nombreTipo = t =>
+  document.querySelector(`.opt[data-tipo="${t}"] .opt-name`)?.textContent || t;
+
+// ── Pago parcial: toggle y moneda ──
+function toggleMix() {
+  const on = $('mix-on').checked;
+  const wrap = $('mix-fields');
+  if (on) {
+    wrap.style.display = 'block';
+    gsap.fromTo(wrap, { height: 0, autoAlpha: 0 }, { height: 'auto', autoAlpha: 1, duration: 0.35, ease: 'power3.out' });
+  } else {
+    gsap.to(wrap, { height: 0, autoAlpha: 0, duration: 0.25, ease: 'power2.in',
+      onComplete: () => { wrap.style.display = 'none'; } });
+  }
+  calcular();
+}
+function mixMonedaChanged() {
+  $('mix-cur-symbol').textContent = $('mix-moneda').value === 'usd' ? 'US$' : '$';
+  calcular();
+}
+
+// ── Análisis del cobro: cuánto cuesta cobrar por cada medio, en vivo ──
+// Siempre incluye la referencia "todo en efectivo" (precio base sin recargo)
+// para que se vea cuánto encarece cada medio con tarjeta.
+const METODOS = [
+  { t: '__cash',        nombre: 'Efectivo o transferencia', tag: 'efectivo', cls: 'fisico', ref: true },
+  { t: 'directa',       nombre: 'Tarjeta de crédito directa', tag: 'tarjeta', cls: 'card' },
+  { t: 'nacional',      nombre: 'Link de pago — Nacional',    tag: 'link',    cls: 'card' },
+  { t: 'internacional', nombre: 'Link de pago — Internacional', tag: 'link',  cls: 'card' },
+];
+
+function renderCompare(usd, cot, mixOn, efUsd, efArs, tipoSel, ctx) {
+  const rowsBox = $('cmp-rows');
+  if (!rowsBox.children.length) {
+    for (const m of METODOS) {
+      const d = document.createElement('div');
+      d.className = 'cmp-row' + (m.ref ? ' ref' : '');
+      d.dataset.tipo = m.t;
+      if (!m.ref) d.onclick = () => selectFromChart(m.t);
+      d.innerHTML = `
+        <div class="cmp-info">
+          <span class="cmp-nm"><span class="cmp-name">${m.nombre}</span><span class="cmp-sub"></span></span>
+          <span class="cmp-tag ${m.cls}">${m.tag}</span>
+        </div>
+        <div class="cmp-val num"></div>
+        <div class="cmp-bar"><div class="cmp-fill ${m.cls}"></div></div>
+        <div class="cmp-delta num"></div>`;
+      rowsBox.appendChild(d);
+    }
+  }
+
+  const saldoUsd = usd - efUsd;
+  // El efectivo de referencia siempre es el precio base completo (todo en efectivo)
+  const vals = METODOS.map(m => m.t === '__cash' ? usd * cot
+    : (mixOn ? efArs + pcFor(m.t, saldoUsd, cot) : pcFor(m.t, usd, cot)));
+  const max = Math.max(...vals), min = Math.min(...vals);
+
+  METODOS.forEach((m, i) => {
+    const row = rowsBox.children[i], v = vals[i];
+    row.classList.toggle('on', m.t === tipoSel);
+    animateNumber(row.querySelector('.cmp-val'), v);
+    gsap.to(row.querySelector('.cmp-fill'),
+      { width: (max ? v / max * 100 : 0) + '%', duration: 0.6, ease: 'power3.out', overwrite: 'auto' });
+    const delta = row.querySelector('.cmp-delta');
+    if (v <= min + 0.001) {
+      delta.textContent = '✓ sin costo de cobro';
+      delta.className = 'cmp-delta num best';
+    } else {
+      const diff = v - min;
+      delta.textContent = `recargo +${fmt(diff)} · +${fmtPct(diff / min * 100)}%`;
+      delta.className = 'cmp-delta num worse';
+    }
+    const sub = row.querySelector('.cmp-sub');
+    if (m.t === '__cash') sub.textContent = mixOn ? 'si cobraras todo en efectivo' : 'sin recargos, precio base exacto';
+    else sub.textContent = '';
+  });
+
+  // Insight: el dato accionable de esta operación
+  const ins = $('cmp-insight');
+  if (mixOn && ctx.sinSaldo) {
+    ins.innerHTML = `El efectivo cubre el precio completo: cobrás <b class="num">${fmt(efArs)}</b> sin ningún costo financiero.`;
+  } else if (mixOn) {
+    const costoFull = pcFor(tipoSel, usd, cot) - usd * cot;   // recargo si todo fuera con tarjeta
+    const ahorro = costoFull - ctx.costo;
+    ins.innerHTML =
+      `Entregando <b class="num">${fmt(efArs)}</b> en efectivo, el recargo con <b>${nombreTipo(tipoSel)}</b> ` +
+      `baja de <span class="num">${fmt(costoFull)}</span> a <span class="num">${fmt(ctx.costo)}</span> — ` +
+      `el cliente ahorra <b class="num">${fmt(ahorro)}</b>.`;
+  } else {
+    ins.innerHTML =
+      `Cobrar con <b>${nombreTipo(tipoSel)}</b> cuesta <b class="num">${fmt(ctx.costo)}</b> ` +
+      `(+${fmtPct(ctx.costo / ctx.base * 100)}% de la operación). ` +
+      `Si el cliente paga en efectivo, ese recargo desaparece por completo.`;
+  }
+}
+
+function selectFromChart(t) {
+  const radio = document.querySelector(`input[name="tipo"][value="${t}"]`);
+  if (radio && !radio.checked) { radio.checked = true; selectOpt(radio); }
 }
 fillCfgInputs();
 refreshRateLabels();
 refreshCfgHints();
 calcular();
+
+// ════════════════════════════════════════ COTIZACIÓN AUTOMÁTICA ══
+// Dólar oficial (referencia BNA) vía DolarAPI. Se carga al abrir, se refresca
+// cada 5 minutos y muestra hora de actualización. Si el usuario edita el campo
+// a mano pasa a modo manual y dejamos de pisarle el valor.
+const DOLAR_API = 'https://dolarapi.com/v1/dolares/oficial';
+const COTIZ_REFRESH_MS = 5 * 60 * 1000;
+let cotizMode = 'auto';          // 'auto' | 'manual'
+let lastQuote = null;            // { venta, fecha }
+let cotizFetching = false;
+
+const timeAgo = d => {
+  const s = Math.floor((Date.now() - d.getTime()) / 1000);
+  if (s < 90) return 'recién';
+  const m = Math.floor(s / 60);
+  if (m < 60) return `hace ${m} min`;
+  return `hace ${Math.floor(m / 60)} h`;
+};
+
+function updateCotizStatus(state) {
+  const st = $('cotiz-status');
+  st.classList.remove('manual', 'error');
+  if (state === 'loading') {
+    st.innerHTML = `<span class="cz-dot"></span> Obteniendo cotización oficial…`;
+    return;
+  }
+  if (cotizMode === 'manual') {
+    st.classList.add('manual');
+    st.innerHTML = `<span class="cz-dot"></span> Modo manual` +
+      (lastQuote ? ` · oficial venta <b class="num">$ ${lastQuote.venta.toLocaleString('es-AR')}</b>` : '') +
+      ` <button class="cz-btn" onclick="usarAutomatica()">Usar automática</button>`;
+    return;
+  }
+  if (state === 'error' || !lastQuote) {
+    st.classList.add('error');
+    st.innerHTML = `<span class="cz-dot"></span> No se pudo obtener — ingresala a mano o
+      <button class="cz-btn" onclick="fetchCotizacion(true)">reintentá</button>`;
+    return;
+  }
+  st.innerHTML = `<span class="cz-dot"></span> Oficial venta · actualizado <b>${timeAgo(lastQuote.fecha)}</b>
+    <button class="cz-refresh" id="cz-refresh" onclick="fetchCotizacion(true)" title="Actualizar ahora">
+      <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg>
+    </button>`;
+}
+
+async function fetchCotizacion(manualTrigger) {
+  if (cotizFetching) return;
+  cotizFetching = true;
+  document.getElementById('cz-refresh')?.classList.add('spinning');
+  if (!lastQuote) updateCotizStatus('loading');
+  try {
+    const r = await fetch(DOLAR_API, { cache: 'no-store' });
+    if (!r.ok) throw new Error('HTTP ' + r.status);
+    const d = await r.json();
+    const venta = parseFloat(d.venta);
+    if (!venta) throw new Error('sin dato de venta');
+    lastQuote = { venta, fecha: d.fechaActualizacion ? new Date(d.fechaActualizacion) : new Date() };
+    if (cotizMode === 'auto') {
+      const inp = $('cotizacion');
+      if (parseFloat(inp.value) !== venta) {
+        inp.value = venta;
+        gsap.fromTo(inp, { backgroundColor: 'rgba(22,163,74,0.14)' },
+          { backgroundColor: '#ffffff', duration: 0.9, ease: 'power2.out', clearProps: 'backgroundColor' });
+        calcular();
+        if (manualTrigger) toast('Cotización actualizada: $ ' + venta.toLocaleString('es-AR'));
+      } else if (manualTrigger) {
+        toast('Cotización al día: $ ' + venta.toLocaleString('es-AR'));
+      }
+    }
+    updateCotizStatus();
+  } catch (e) {
+    console.warn('Cotización automática falló:', e.message);
+    updateCotizStatus('error');
+  } finally {
+    cotizFetching = false;
+    document.getElementById('cz-refresh')?.classList.remove('spinning');
+  }
+}
+
+function cotizEdited() {
+  // El usuario tocó el campo: respetamos su valor y avisamos que quedó manual
+  if (cotizMode !== 'manual') { cotizMode = 'manual'; updateCotizStatus(); }
+  calcular();
+}
+
+function usarAutomatica() {
+  cotizMode = 'auto';
+  if (lastQuote) {
+    const inp = $('cotizacion');
+    inp.value = lastQuote.venta;
+    gsap.fromTo(inp, { backgroundColor: 'rgba(22,163,74,0.14)' },
+      { backgroundColor: '#ffffff', duration: 0.9, ease: 'power2.out', clearProps: 'backgroundColor' });
+    calcular();
+  }
+  updateCotizStatus();
+  fetchCotizacion(false);
+}
+
+fetchCotizacion(false);
+setInterval(() => { if (cotizMode === 'auto') fetchCotizacion(false); }, COTIZ_REFRESH_MS);
+setInterval(() => { if (lastQuote && cotizMode === 'auto') updateCotizStatus(); }, 60 * 1000);
+document.addEventListener('visibilitychange', () => {
+  if (!document.hidden && cotizMode === 'auto') fetchCotizacion(false);
+});
 
 function copiarResultado() {
   const usd = parseFloat($('precio-usd').value) || 0;
@@ -1331,12 +1832,28 @@ function copiarResultado() {
   const CFT = getCFT();
   const pc = pcFor(tipo.value, usd, cot);
   const nombre = tipo.closest('.opt').querySelector('.opt-name').textContent;
-  const cuota12 = pc * (1 + CFT[12]) / 12;
-  const txt =
+  let txt;
+  const mixOn = $('mix-on').checked;
+  if (mixOn) {
+    const monto = parseFloat($('mix-monto').value) || 0;
+    const efUsd = $('mix-moneda').value === 'usd' ? Math.min(monto, usd) : Math.min(monto / cot, usd);
+    const efArs = efUsd * cot;
+    const pcCard = pcFor(tipo.value, usd - efUsd, cot);
+    const cuota12 = pcCard * (1 + CFT[12]) / 12;
+    txt =
+`TEEWING — Cobro con pago parcial
+Efectivo: ${fmt(efArs)}${$('mix-moneda').value === 'usd' ? ` (US$ ${Math.round(efUsd).toLocaleString('es-AR')})` : ''}
+Saldo con ${nombre}: ${fmt(pcCard)}
+12 cuotas de ${fmt(cuota12)} (sobre el saldo, total ${fmt(pcCard*(1+CFT[12]))})
+Total de la operación: ${fmt(efArs + pcCard)}`;
+  } else {
+    const cuota12 = pc * (1 + CFT[12]) / 12;
+    txt =
 `TEEWING — Precio a cobrar
 Medio: ${nombre}
 Contado: ${fmt(pc)}
 12 cuotas de ${fmt(cuota12)} (total ${fmt(pc*(1+CFT[12]))})`;
+  }
   navigator.clipboard.writeText(txt).then(() => toast('Resultado copiado'), () => toast('No se pudo copiar'));
 }
 
